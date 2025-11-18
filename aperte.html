@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,
+               initial-scale=1,
+               maximum-scale=1,
+               user-scalable=no">
+    <title>Elenco Risposte</title>
+    <style>
+        /* ===========================
+   Variabili CSS
+=========================== */
+        :root {
+            --primary-color: #0073e6;
+            /* Blu navbar, pulsanti, ecc. */
+            --secondary-color: #fff;
+            /* Bianco */
+            --background-color: #f4f4f4;
+            /* Sfondo generale pagina */
+            --text-color: #333;
+            /* Testo principale */
+            --font-family: Arial, sans-serif;
+            --max-width: 800px;
+            --border-radius: 5px;
+            --padding: 1rem;
+            --font-size-base: 1rem;
+            --line-height-base: 1.5;
+
+            /* Colori e font per question/answer */
+            --question-bg-color: #0073e6;
+            /* Sfondo blu per la domanda */
+            --question-text-color: #fff;
+            /* Testo bianco per la domanda */
+            --question-font-size: 1.2rem;
+
+            --answer-bg-color: #fff;
+            /* Sfondo bianco per la risposta */
+            --answer-text-color: #333;
+            /* Testo nero per la risposta */
+            --answer-font-weight: bold;
+            --answer-font-size: 1.2rem;
+        }
+
+        /* ===========================
+   Stili Globali
+=========================== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            margin: 0;
+            padding-top: 70px;
+            /* lascia spazio per la navbar fissa */
+            font-size: var(--font-size-base);
+            line-height: var(--line-height-base);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--text-color);
+            font-size: 1.8rem;
+            margin: 0 0 1rem 0;
+            font-weight: bold;
+        }
+
+        /* ===========================
+   Barra di Navigazione Alfabetica
+=========================== */
+        .alphabet-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: var(--primary-color);
+            padding: 0.5rem;
+            text-align: center;
+            z-index: 1000;
+        }
+
+        .alphabet-nav a {
+            color: var(--secondary-color);
+            margin: 0 0.5rem;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .alphabet-nav a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===========================
+   Barra di Ricerca a Scomparsa
+=========================== */
+        .search-bar-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        #search-toggle {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            border: none;
+            padding: 0.5rem;
+            font-size: 1.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        #search-bar {
+            margin-top: 0.5rem;
+        }
+
+        #search-bar input[type="text"] {
+            width: 200px;
+            padding: 0.5rem;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: var(--border-radius);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* ===========================
+   Pulsante per tornare alla Index (opzionale)
+=========================== */
+        #back-button {
+            position: fixed;
+            bottom: 80px;
+            /* Posizionato sopra il pulsante della lente */
+            right: 20px;
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            border: none;
+            padding: 0.5rem;
+            font-size: 1.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            text-align: center;
+            line-height: 1;
+            z-index: 2000;
+        }
+
+        /* ===========================
+   Contenitore FAQ
+=========================== */
+        .faq-container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* 
+   Ogni blocco di Domanda+Risposta.
+   Se preferisci un bordo esterno comune, aggiungi qui border, background, ecc.
+*/
+        .faq-item {
+            margin-bottom: 1rem;
+            /* Spazio tra una FAQ e l'altra */
+        }
+
+        /* ===========================
+   DOMANDA
+   - Sottofondo blu e testo bianco
+=========================== */
+        .question {
+            background-color: var(--question-bg-color);
+            color: var(--question-text-color);
+            font-size: var(--question-font-size);
+            padding: var(--padding);
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            margin: 0;
+            /* Rimuoviamo eventuali margin di default */
+            font-weight: bold;
+        }
+
+        /* ===========================
+   RISPOSTA
+   - Sfondo bianco e testo nero
+=========================== */
+        .answer {
+            background-color: var(--answer-bg-color);
+            color: var(--answer-text-color);
+            padding: var(--padding);
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            border: 1px solid #ddd;
+            border-top: none;
+            /* per unire visivamente con la domanda */
+            font-weight: var(--answer-font-weight);
+            font-size: var(--answer-font-size);
+            margin: 0;
+        }
+
+        /* ===========================
+   Responsive Design
+=========================== */
+        @media (max-width: 768px) {
+            :root {
+                --font-size-base: 1.2rem;
+                --line-height-base: 1.6;
+                --padding: 1.5rem;
+                --answer-font-size: 1.4rem;
+                --question-font-size: 1.4rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            #search-bar input[type="text"] {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --font-size-base: 1.4rem;
+                --line-height-base: 1.7;
+                --padding: 1.5rem;
+                --answer-font-size: 1.6rem;
+                --question-font-size: 1.6rem;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            #search-bar input[type="text"] {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* ====================================
+   (Facoltativo) Se hai altri pulsanti
+==================================== */
+        .button-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #button-a,
+        #search-toggle {
+            background-color: var(--primary-color);
+            color: var(--secondary-color);
+            border: none;
+            padding: 0.5rem;
+            font-size: 1.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+    </style>
+
+    <style>
+        html {
+            /* disabilita il text‑auto‑resize su iOS */
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .faq-container,
+        .faq-item,
+        .question,
+        .answer {
+            width: 100%;
+            box-sizing: border-box;
+            /* include padding e border nella misura */
+        }
+
+        .question,
+        .answer {
+            /* evita che le parole lunghe escano fuori dal contenitore */
+            overflow-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            /* abilita il wrap automatico */
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Barra di Navigazione Alfabetica -->
+    <div class="alphabet-nav">
+        <a href="#letter-A">A</a>
+        <a href="#letter-B">B</a>
+        <a href="#letter-C">C</a>
+        <a href="#letter-D">D</a>
+        <a href="#letter-E">E</a>
+        <a href="#letter-F">F</a>
+        <a href="#letter-G">G</a>
+        <a href="#letter-H">H</a>
+        <a href="#letter-I">I</a>
+        <a href="#letter-J">J</a>
+        <a href="#letter-K">K</a>
+        <a href="#letter-L">L</a>
+        <a href="#letter-M">M</a>
+        <a href="#letter-N">N</a>
+        <a href="#letter-O">O</a>
+        <a href="#letter-P">P</a>
+        <a href="#letter-Q">Q</a>
+        <a href="#letter-R">R</a>
+        <a href="#letter-S">S</a>
+        <a href="#letter-T">T</a>
+        <a href="#letter-U">U</a>
+        <a href="#letter-V">V</a>
+        <a href="#letter-W">W</a>
+        <a href="#letter-X">X</a>
+        <a href="#letter-Y">Y</a>
+        <a href="#letter-Z">Z</a>
+    </div>
+
+    <h1>Elenco Risposte</h1>
+
+    <div class="answer-container" id="answer-container">
+
+        <div class="faq-item">
+            <div id="letter-A" class="question">ambiguità dei genitali, quando si può avere?</div>
+            <div class="answer">L’ambiguità genitale si verifica quando genitali interni ed esterni non corrispondono al
+                sesso
+                cromosomico o non sono chiaramente maschili o femminili.Può derivare da:Anomalie cromosomiche (es.
+                mosaicismi,
+                sindrome XXY).Mutazioni nei geni della differenziazione sessuale (es. SRY, androgen
+                receptor).Alterazioni
+                ormonali (eccesso o deficit di androgeni durante lo sviluppo embrionale).Può presentarsi in disordini
+                dello
+                sviluppo sessuale (DSD) come l’iperplasia surrenalica congenita o la sindrome da insensibilità agli
+                androgeni.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Che tipologia di gameti si formano in un portatore di traslocazione
+                semplice
+                bilanciata?</div>
+            <div class="answer">Un individuo con traslocazione bilanciata semplice ha il corredo cromosomico normale per
+                quantità di DNA, ma con riarrangiamento strutturale.Durante la meiosi può produrre:Gameti bilanciati
+                normali,
+                con assetto cromosomico corretto.Gameti bilanciati con la stessa traslocazione → portatori sani come il
+                genitore.Gameti sbilanciati, con duplicazioni e/o delezioni, che possono portare ad aborti spontanei o
+                malattie
+                genetiche nella prole.La proporzione di gameti sbilanciati può essere elevata, influendo sulla fertilità
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">come avviene la determinazione del sesso in uno zigote Descrivere i
+                processi
+                molecolari?</div>
+            <div class="answer">La determinazione del sesso dipende dal cromosoma sessuale portato dallo spermatozoo.Se
+                lo
+                spermatozoo porta Y, lo zigote sarà XY → sviluppo maschile.Se porta X, sarà XX → sviluppo
+                femminile.Molecolarmente, la presenza del gene SRY (sul cromosoma Y) attiva una cascata di geni, tra cui
+                SOX9,
+                che induce la differenziazione delle gonadi in testicoli.In assenza di SRY, si attivano geni come WNT4 e
+                DAX1,
+                che guidano lo sviluppo ovarico.Gli ormoni prodotti dalle gonadi (testosterone e AMH nei maschi)
+                indirizzano poi
+                la differenziazione dei genitali interni ed esterni.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Come possono essere studiate le sindromi da microdelezione?</div>
+            <div class="answer">Le sindromi da microdelezione sono causate da perdite cromosomiche troppo piccole per
+                essere
+                rilevate con il cariotipo standard.Per identificarle si usano tecniche ad alta risoluzione, tra
+                cui:Bandeggio ad
+                alta risoluzione permette di osservare fino a 1000–2000 bande, utile per delezioni &gt;5 Mb.FISH
+                (ibridazione
+                fluorescente in situ) usa sonde fluorescenti specifiche per la regione sospetta.Array-CGH (ibridazione
+                genomica
+                comparativa) rileva microdelezioni e microduplicazioni su tutto il genoma in modo molto sensibile.Queste
+                metodiche consentono una diagnosi precisa, anche prenatale, di sindromi come DiGeorge, Williams o
+                Prader-Willi.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">come vengono classificati i cromosomi?</div>
+            <div class="answer">I cromosomi vengono classificati in base a tre criteri principali:Dimensioni:grandi,
+                medi o
+                piccoli.Posizione del centromero:Metacentrici: centromero in posizione centrale (bracci
+                uguali).Submetacentrici:
+                centromero spostato, bracci disuguali.Acrocentrici: centromero vicino a un’estremità.Telocentrici:
+                centromero
+                all’estremità (non presenti nell’uomo).Pattern di bandeggio: disposizione delle bande dopo colorazione,
+                utile
+                per riconoscere anomalie.In base a questi criteri, i cromosomi umani si dividono in 7 gruppi (A–G), dal
+                più
+                grande (1–3) al più piccolo (21–22 e Y).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos&#x27; è la sindrome di Alport?</div>
+            <div class="answer">Genetica: è una malattia ereditaria del collagene di tipo IV, causata nella maggior
+                parte dei
+                casi da mutazioni nel gene COL4A5 (X-linked); più raramente autosomica dominante o recessiva (COL4A3,
+                COL4A4).Clinica:Nefropatia progressiva ematuria, proteinuria, insufficienza renale cronica.Ipoacusia
+                neurosensoriale bilaterale (infanzia/adolescenza).Alterazioni oculari (lenticono anteriore,
+                maculopatie).
+                Colpisce soprattutto i maschi (forme X-linked gravi), mentre le femmine portatrici possono avere forme
+                più
+                lievi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos&#x27; è la sindrome di Marfan?</div>
+            <div class="answer">Genetica: malattia autosomica dominante causata da mutazioni nel gene FBN1, che codifica
+                per la
+                fibrillina-1, componente essenziale del tessuto connettivo. Clinica:Scheletro: alta statura, arti
+                lunghi,
+                aracnodattilia, scoliosi.Occhi: ectopia lentis (lussazione del cristallino).Cuore e vasi: dilatazione
+                dell’aorta
+                ascendente → rischio di aneurismi e dissezione. Altri: lassità articolare, palato ogivale, pneumotorace
+                spontaneo. La gravità è variabile; la sorveglianza cardiovascolare è fondamentale per prevenire
+                complicanze
+                fatali.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos&#x27; è un test di paternità?</div>
+            <div class="answer">Un test di paternità è un’analisi genetica utilizzata per determinare se un uomo è il
+                padre
+                biologico di un individuo.Si basa sul confronto di marcatori genetici altamente polimorfici, in
+                particolare
+                microsatelliti (STR), presenti nel DNA del figlio, della madre e del presunto padre. Quindi ogni figlio
+                eredita
+                il 50% del patrimonio genetico da ciascun genitore: se i profili STR del figlio coincidono con quelli
+                del
+                presunto padre in tutti i loci analizzati, la paternità è confermata con probabilità &gt;99,9%.Se
+                mancano
+                corrispondenze in più loci, la paternità è esclusa.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Cos&#x27;è e perché si fa la funicolocentesi?</div>
+            <div class="answer">La funicolocentesi (o cordocentesi) è una procedura invasiva di diagnosi prenatale che
+                consiste
+                nel prelievo di sangue fetale dal cordone ombelicale sotto guida ecografica.Si esegue generalmente dopo
+                la 18ª
+                settimana di gestazione.Serve per:Analisi cromosomiche o genetiche rapide quando altre tecniche non sono
+                conclusive.Valutazione di malattie fetali ematologiche (es. anemie, infezioni congenite,
+                isoimmunizzazione
+                Rh).Trasfusioni intrauterine o terapie fetali. È una tecnica ad alto rischio, oggi usata più raramente
+                grazie ai
+                test molecolari meno invasivi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos&#x27;è il CODIS?</div>
+            <div class="answer">Il CODIS (Combined DNA Index System) è un database forense statunitense che raccoglie
+                profili
+                STR standardizzati per l’identificazione individuale.Utilizza un pannello di loci STR comuni (in origine
+                13, ora
+                ampliati a 20) per creare profili genetici comparabili tra laboratori.Serve per:Confrontare tracce
+                biologiche da
+                scene del crimine.Identificare persone scomparse.Collegare crimini diversi tramite profili genetici
+                ricorrenti.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Cos&#x27;è il DNA fingerprint?</div>
+            <div class="answer">Il DNA fingerprint (impronta genetica) è un metodo per identificare un individuo
+                analizzando
+                regioni altamente polimorfiche del genoma.Si basa su sequenze ripetute variabili (es. VNTR o STR) che
+                differiscono tra gli individui.Tecniche comuni: PCR e elettroforesi per confrontare i profili genetici.È
+                usato
+                in ambito forense, test di paternità e identificazioni genetiche.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Cos&#x27;è il globulo polare?</div>
+            <div class="answer">Il globulo polare è una piccola cellula aploide prodotta durante l’ovogenesi
+                femminile.Si forma
+                nella prima e nella seconda divisione meiotica e contiene cromosomi ma pochissimo citoplasma.La sua
+                funzione è
+                eliminare l’eccesso di materiale genetico, permettendo all’ovocita di conservare quasi tutto il
+                citoplasma per
+                lo sviluppo dello zigote.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Cos&#x27;è la cocordanza tra gemelli?</div>
+            <div class="answer">La concordanza è la presenza dello stesso tratto o malattia in entrambi i gemelli.Viene
+                utilizzata negli studi genetici per stimare il peso dei fattori genetici vs ambientali:Alta concordanza
+                nei
+                gemelli monozigoti indica una forte componente genetica.Concordanza minore nei dizigoti suggerisce un
+                ruolo più
+                importante dell’ambiente.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos&#x27;è la PGT-A?</div>
+            <div class="answer">La PGT-A è un test genetico eseguito su embrioni ottenuti tramite fecondazione in vitro
+                per
+                analizzare il numero dei cromosomi (aneuploidie).Si preleva un piccolo campione di cellule dalla
+                blastocisti
+                (biopsia embrionale) e lo si analizza con tecniche molecolari ad alta risoluzione (es. aCGH o
+                NGS).L’obiettivo è
+                selezionare embrioni cromosomicamente normali da impiantare, aumentando il tasso di gravidanza e
+                riducendo il
+                rischio di aborto spontaneo o malattie cromosomiche (es. trisomia 21).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos&#x27;è la segregazione adiacente 1 e 2?</div>
+            <div class="answer">Nelle traslocazioni reciproche bilanciate, durante la meiosi i cromosomi omologhi
+                formano una
+                struttura a croce (quadrivalente).La segregazione adiacente 1 avviene quando si separano cromosomi non
+                omologhi
+                con centromeri diversi, producendo gameti sbilanciati con duplicazioni e delezioni.La segregazione
+                adiacente 2 è
+                più rara e coinvolge la separazione di cromosomi omologhi con centromeri uguali verso lo stesso polo;
+                genera
+                anch’essa gameti sbilanciati, ma con combinazioni cromosomiche diverse</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos&#x27;è la segregazione alternata?</div>
+            <div class="answer">La segregazione alternata è una modalità di separazione dei cromosomi durante la meiosi
+                in
+                individui portatori di traslocazioni bilanciate.In questo caso, nella struttura a quadrivalente formata
+                dai
+                cromosomi coinvolti, si separano cromosomi con centromeri opposti (alternati).Questo tipo di
+                segregazione
+                produce gameti bilanciati, cioè:Gameti normali (senza traslocazione).Gameti con la stessa traslocazione
+                bilanciata del genitore.Non si generano duplicazioni né delezioni, quindi la progenie può essere sana o
+                portatrice bilanciata, ma non affetta.È la modalità di segregazione geneticamente più favorevole.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Cos&#x27;è lo zigote?</div>
+            <div class="answer">Lo zigote è la prima cellula del nuovo organismo, formata dalla fusione del gamete
+                maschile
+                (spermatozoo) e del gamete femminile (ovocita) durante la fecondazione.È diploide (2n) perché contiene
+                un
+                corredo cromosomico completo: metà materno e metà paterno.Da questa cellula, tramite divisioni
+                successive, si
+                svilupperà l’embrione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Cos&#x27;è uno studio di associazione caso/controllo?</div>
+            <div class="answer">Gli studi caso/controllo confrontano la frequenza di specifici polimorfismi genetici tra
+                un
+                gruppo di pazienti (casi) e un gruppo di individui sani (controlli).Se un allele è significativamente
+                più
+                frequente nei casi, può essere associato alla malattia.Questi studi servono per identificare fattori
+                genetici di
+                rischio nelle malattie complesse.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cosa ci si aspetta di trovare nei genitori di un individuo maschio
+                affetto da
+                distrofia muscolare di Duchenne?</div>
+            <div class="answer">La DMD è causata da mutazioni nel gene DMD, che codifica la proteina distrofina,
+                localizzato sul
+                cromosoma X (Xp21). Modalità di trasmissione: recessiva legata all’X.Nei genitori:La madre è spesso
+                portatrice
+                eterozigote della mutazione → ha una copia mutata sul cromosoma X e può trasmetterla ai figli maschi.In
+                circa
+                2/3 dei casi, la mutazione è ereditata dalla madre portatrice.Nel restante 1/3 dei casi, la mutazione è
+                de novo
+                nello zigote o nella linea germinale materna.Il padre non è affetto né portatore (i maschi trasmettono
+                il
+                cromosoma Y ai figli maschi).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cosa comporta avere nel gene CFTR POYT 5/5 12 TG’?</div>
+            <div class="answer">La presenza dell’assetto 5T/12TG nell’introne 8 del gene CFTR è un polimorfismo che può
+                ridurre
+                l’efficienza dello splicing dell’esone 9.La sequenza 5T (anziché 7T o 9T) è associata a una minore
+                inclusione
+                dell’esone 9, riducendo la quantità di proteina CFTR funzionale.La concomitanza di 12 ripetizioni TG
+                accentua
+                ulteriormente questo effetto.Questo genotipo non causa di per sé fibrosi cistica classica, ma può essere
+                clinicamente rilevante se associato a un’altra mutazione patogena CFTR sull’altro allele (es. CBAVD,
+                forme lievi
+                o atipiche di malattia correlata a CFTR).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cosa comporta la formazione del gene di fusione BCR-Abl?</div>
+            <div class="answer">La formazione del gene di fusione BCR–ABL deriva da una traslocazione reciproca
+                t(9;22)(q34;q11)
+                tra i cromosomi 9 e 22, che genera il cromosoma Philadelphia.Il gene ABL (tirosin-chinasi) del cromosoma
+                9 si
+                fonde con BCR del cromosoma 22.Il prodotto BCR–ABL è una tirosin-chinasi costitutivamente attiva, che
+                stimola la
+                proliferazione cellulare, inibisce l’apoptosi e causa instabilità genomica.Questa mutazione è tipica
+                della
+                leucemia mieloide cronica (LMC) e rappresenta un bersaglio terapeutico per farmaci come Imatinib, che
+                inibiscono
+                la tirosin-chinasi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cosa definisce la teoria di Knudson?</div>
+            <div class="answer">La teoria dei “two hits” di Knudson spiega l’insorgenza dei tumori ereditari e sporadici
+                attraverso due eventi mutazionali indipendenti:Primo “hit” → mutazione germinale ereditaria o somatica
+                di un
+                allele oncosoppressore.Secondo “hit” → perdita o mutazione dell’altro allele nello stesso
+                tessuto.Esempio: nel
+                retinoblastoma, i pazienti con forma ereditaria ereditano già una mutazione RB1 e sviluppano la malattia
+                precocemente; nelle forme sporadiche servono due mutazioni somatiche.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cosa significa presentare il trait Talassemico?</div>
+            <div class="answer">Il trait talassemico indica la condizione eterozigote per una mutazione talassemica,
+                tipicamente
+                asintomatica. Genetica: presenza di una mutazione in un solo allele β o α-globinico. Clinica e
+                laboratorio:Non
+                provoca anemia severa; può esserci anemia microcitica lieve e riduzione del volume corpuscolare medio
+                (MCV).Elettroforesi dell’emoglobina può mostrare alterazioni (es. aumento HbA₂ nella β-talassemia).
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">Cosa soni le sindromi damicrodelezione?</div>
+            <div class="answer">Le sindromi da microdelezione sono malattie genetiche causate dalla perdita di piccoli
+                segmenti
+                cromosomici (generalmente tra 1 e 5 Mb), troppo piccoli per essere rilevati con un cariotipo
+                standard.Queste
+                delezioni coinvolgono uno o più geni contigui, provocando un insieme caratteristico di sintomi clinici
+                (quadro
+                sindromico).Si manifestano spesso con ritardo dello sviluppo, dismorfismi facciali, e malformazioni
+                congenite
+                multiple.Esempi classici:Sindrome di DiGeorge (22q11.2).Sindrome di Williams (7q11.23).Sindrome
+                Wolf-Hirschhorn
+                (4p-).Sindrome Cri-du-Chat (5p-).La diagnosi si effettua con tecniche ad alta risoluzione come FISH o
+                array-CGH.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cosa sono le malattie da espansione di tripletta?</div>
+            <div class="answer">Le malattie da espansione di tripletta sono patologie genetiche causate dall’aumento
+                anomalo del
+                numero di ripetizioni di una tripletta nucleotidica all’interno o vicino a un gene.Se il numero di
+                ripetizioni
+                supera una soglia critica, si altera l’espressione o la funzione della proteina.Possono presentare
+                anticipazione, cioè comparsa più precoce e grave nelle generazioni successive.Esempi:Corea di Huntington
+                (CAG).Sindrome dell’X fragile (CGG).Distrofia miotonica di Steinert (CTG).Queste espansioni possono
+                avvenire in
+                regioni codificanti o non codificanti e influenzano diversi meccanismi molecolari.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cosa sono le patologie correlate a CFTR?</div>
+            <div class="answer">Le patologie correlate a CFTR (CFTR-Related Disorders) sono condizioni cliniche causate
+                da
+                mutazioni nel gene CFTR, ma che non soddisfano i criteri per la diagnosi di fibrosi cistica classica
+                .Hanno
+                un’alterata funzione della proteina CFTR, ma in modo parziale o variabile, e si manifestano spesso in
+                età
+                adulta.Esempi tipici includono:Azoospermia ostruttiva per assenza congenita dei dotti deferenti
+                (CBAVD).Sinusiti
+                croniche o bronchiectasie isolate.Pancreatite cronica idiopatica. Quindi la gravità clinica dipende dal
+                tipo e
+                dalla combinazione delle mutazioni presenti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-C" class="question">cos’è il crossing over?</div>
+            <div class="answer">Il crossing over è uno scambio di porzioni di DNA tra due cromosomi omologhi durante la
+                profase
+                I della meiosi. Avviene quando i cromosomi si appaiano in strutture dette tetradi e si incrociano in
+                punti
+                chiamati “chiasmi”. Questo processo genera nuove combinazioni genetiche mescolando geni materni e
+                paterni,
+                aumentando così la variabilità genetica degli individui</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">definire la Disomia Uniparentale, e patologie associate?</div>
+            <div class="answer">La disomia uniparentale è la condizione in cui entrambi i cromosomi (o porzioni) di una
+                coppia
+                derivano dallo stesso genitore, invece che uno dalla madre e uno dal padre.Può derivare da errori
+                meiotici
+                (trisomy rescue) e può avere conseguenze se:Coinvolge regioni sottoposte a imprinting genomico es. UPD
+                materna
+                del cromosoma 15 Sindrome di Prader-Willi; UPD paterna Sindrome di Angelman.Porta a omozigosi per
+                mutazioni
+                recessive.La diagnosi si effettua con analisi molecolari (microsatelliti, SNP array).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">definire le malattie mitocondriali e fare qualche esempio?</div>
+            <div class="answer">Le malattie mitocondriali sono patologie ereditarie causate da mutazioni del DNA
+                mitocondriale
+                (mtDNA) o, più raramente, del DNA nucleare che codifica proteine mitocondriali.Queste mutazioni
+                compromettono la
+                produzione di energia nelle cellule, colpendo soprattutto organi con elevato fabbisogno energetico come
+                cervello
+                e muscoli.Esempi principali:LHON (Neuropatia ottica ereditaria di Leber) perdita improvvisa della
+                vista.MELAS
+                encefalomiopatia con episodi tipo ictus.Miopatie mitocondriali debolezza muscolare, affaticabilità.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il bandeggio cromosomico?</div>
+            <div class="answer">Il bandeggio cromosomico è una tecnica utilizzata in citogenetica per colorare i
+                cromosomi in
+                modo da evidenziare un’alternanza di bande chiare e scure lungo la loro lunghezza. Ogni cromosoma
+                presenta un
+                disegno di bande caratteristico, che funziona come una sorta di “carta d’identità” utile per
+                riconoscerlo.
+                Questo metodo permette di osservare meglio eventuali anomalie cromosomiche, come delezioni, duplicazioni
+                o
+                traslocazioni. Tra i tipi più usati ci sono il bandeggio G e il bandeggio Q. è uno strumento
+                fondamentale per lo
+                studio dei cariotipi e delle malattie genetiche.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il cinetocore?</div>
+            <div class="answer">Il cinetocore è una struttura proteica localizzata sul centromero di ciascun
+                cromosoma.Serve
+                come punto di attacco per le fibre del fuso durante mitosi e meiosi, permettendo la corretta separazione
+                dei
+                cromatidi o dei cromosomi omologhi.È fondamentale per evitare errori nella distribuzione del materiale
+                genetico.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il crossing-over?</div>
+            <div class="answer">Il crossing-over è lo scambio reciproco di segmenti di cromatidi tra cromosomi omologhi
+                durante
+                la profase I della meiosi.Avviene nei punti detti chiasmi e serve ad aumentare la variabilità genetica
+                combinando alleli materni e paterni in nuove configurazioni.È un passaggio fondamentale per la diversità
+                nella
+                prole.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il difetto di penetranza?</div>
+            <div class="answer">Si verifica quando non tutti gli individui con un genotipo mutato mostrano il fenotipo
+                atteso.
+                La penetranza può essere completa (100%) o incompleta (solo una parte manifesta la malattia). Può
+                causare
+                “salti” di generazione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il difetto di penetranza?</div>
+            <div class="answer">Il difetto di penetranza si verifica quando non tutti gli individui portatori di una
+                mutazione
+                mostrano il fenotipo atteso.La penetranza può essere:Completa (100%) tutti i portatori manifestano la
+                malattia.Incompleta (&lt;100%) alcuni portatori restano clinicamente sani.Questo fenomeno può dipendere
+                da
+                fattori genetici modificatori, ambientali o casuali.Può causare apparenti “salti” di generazione nelle
+                malattie
+                ereditarie.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il fenotipo?</div>
+            <div class="answer">Il fenotipo è l’insieme delle caratteristiche osservabili di un organismo: aspetto
+                fisico
+                (altezza, colore degli occhi, forma del viso), caratteristiche fisiologiche e comportamentali. È il
+                risultato
+                dell’interazione tra il patrimonio genetico (genotipo) e l’ambiente in cui l’organismo vive. Per
+                esempio, due
+                piante con lo stesso genotipo possono avere fenotipi diversi se crescono in condizioni ambientali
+                differenti.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il Genoma umano?</div>
+            <div class="answer">Il genoma umano è l’insieme completo di tutto il DNA contenuto nelle nostre cellule. È
+                formato
+                da circa 3,2 miliardi di basi e comprende sia le sequenze che codificano proteine (circa l’1,5% del
+                totale) sia
+                una grande parte di DNA non codificante, fatto di introni, sequenze regolatrici e ripetute. I geni sono
+                circa
+                20–25.000 e si trovano nei 46 cromosomi (23 coppie) e nel DNA dei mitocondri. Il genoma contiene quindi
+                tutte le
+                istruzioni necessarie per lo sviluppo e il funzionamento dell’organismo.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il genotipo?</div>
+            <div class="answer">Il genotipo è l’insieme delle informazioni genetiche contenute nel DNA di un organismo.
+                È
+                formato dalla combinazione degli alleli che si trovano nei loci dei cromosomi. Il genotipo determina le
+                potenzialità ereditarie dell’individuo, cioè ciò che “può” esprimere, ma sarà poi l’interazione con
+                l’ambiente a
+                stabilire il fenotipo effettivo.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il Microbioma?</div>
+            <div class="answer">Il microbioma è l’insieme di tutti i microrganismi (batteri, virus, funghi, protozoi)
+                che vivono
+                in un determinato ambiente e dei loro geni. Nell’uomo il più importante è il microbioma intestinale, che
+                partecipa alla digestione, alla produzione di vitamine e alla difesa contro i patogeni. Ogni individuo
+                ha un
+                microbioma unico, che influenza la salute e può cambiare con dieta, farmaci e condizioni ambientali.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il Nucleosoma?</div>
+            <div class="answer">Il nucleosoma è l’unità strutturale base della cromatina. È formato da un tratto di DNA
+                avvolto
+                attorno a un complesso di otto proteine chiamate istoni (due copie di H2A, H2B, H3 e H4). Questa
+                struttura serve
+                a compattare il DNA, che altrimenti sarebbe troppo lungo per entrare nel nucleo, e allo stesso tempo a
+                regolare
+                l’accesso dei fattori di trascrizione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il paradosso di Sherman?</div>
+            <div class="answer">Il paradosso di Sherman descrive il fenomeno per cui nelle mutazioni dinamiche (come
+                nell’X
+                fragile) la gravità e la probabilità di manifestazione aumentano nelle generazioni successive.Ciò
+                avviene perché
+                il numero di triplette ripetute aumenta progressivamente durante la trasmissione germinale, soprattutto
+                attraverso la linea materna → porta ad anticipazione e maggiore espressività nei discendenti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il southern blotting?</div>
+            <div class="answer">Il Southern blotting è una tecnica utilizzata per rilevare specifiche sequenze di DNA
+                all’interno di un campione complesso.Prevede:Digestione enzimatica del DNA con endonucleasi di
+                restrizione.Separazione dei frammenti per elettroforesi.Trasferimento dei frammenti su una membrana di
+                nitrocellulosa o nylon.Ibridazione con una sonda marcata complementare alla sequenza bersaglio. Quindi
+                serve per
+                identificare mutazioni, delezioni, inserzioni o riarrangiamenti strutturali.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è il telomero?</div>
+            <div class="answer">Il telomero è una regione speciale di DNA che si trova alle estremità dei cromosomi. È
+                formato
+                da sequenze ripetute non codificanti che proteggono il DNA codificante dalla degradazione e impediscono
+                che i
+                cromosomi si “attacchino” tra loro. Durante ogni divisione cellulare i telomeri si accorciano
+                progressivamente,
+                e questo fenomeno è collegato all’invecchiamento cellulare.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;aCGH?</div>
+            <div class="answer">La aCGH è una tecnica di citogenetica molecolare usata per rilevare guadagni e perdite
+                di
+                materiale genetico su tutto il genoma.Il DNA del paziente e un campione di riferimento sono marcati con
+                fluorocromi diversi e ibridati su un array contenente migliaia di sonde genomiche.Analizzando il
+                rapporto dei
+                segnali si possono identificare delezioni, duplicazioni e microdelezioni con alta risoluzione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;Acondroplasia?</div>
+            <div class="answer">L’acondroplasia è una malattia autosomica dominante dovuta a mutazioni del gene FGFR3.È
+                caratterizzata da nanismo disarmonico, arti corti, tronco normale e macrocefalia.La maggior parte dei
+                casi
+                deriva da nuove mutazioni (de novo).Gli omozigoti per la mutazione hanno una forma letale.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;albinismo?</div>
+            <div class="answer">L’albinismo è un gruppo di malattie genetiche autosomiche recessive caratterizzate da
+                assenza o
+                ridotta produzione di melanina.È causato da mutazioni nei geni coinvolti nella sintesi o trasporto della
+                melanina.Clinicamente comporta pelle e capelli molto chiari, fotofobia e problemi visivi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;analisi di linkage?</div>
+            <div class="answer">L’analisi di linkage studia la co-trasmissione di geni o marcatori genetici localizzati
+                sullo
+                stesso cromosoma.Serve per mappare geni responsabili di malattie ereditarie seguendo la segregazione
+                all’interno
+                di famiglie.Si basa sul fatto che geni vicini tendono a essere ereditati insieme (bassa frequenza di
+                ricombinazione), mentre quelli lontani si separano più facilmente durante crossing-over.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;anticipzione?</div>
+            <div class="answer">L’anticipazione è il fenomeno per cui una malattia genetica compare in generazioni
+                successive
+                con esordio più precoce e sintomi più gravi.È tipica delle malattie con mutazioni dinamiche, come la
+                malattia di
+                Huntington o la distrofia miotonica.È dovuta all’espansione progressiva della mutazione (es. triplette
+                ripetute)
+                durante la trasmissione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;Epigenetica?</div>
+            <div class="answer">L’epigenetica studia le modifiche ereditabili dell’espressione genica che non alterano
+                la
+                sequenza del DNA.Queste modifiche regolano quali geni vengono attivati o silenziati, influenzando lo
+                sviluppo e
+                la funzione cellulare.Esempi: metilazione del DNA, modificazioni istoniche, rimodellamento della
+                cromatina e RNA
+                non codificanti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;epistasi?</div>
+            <div class="answer">Fenomeno in cui un gene maschera o modifica l’effetto di un altro gene in un locus
+                diverso.Esempio: un gene epistatico può impedire la produzione di pigmento, rendendo irrilevanti altri
+                geni per
+                il colore (come nell’albinismo).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;epistasi?</div>
+            <div class="answer">L’epistasi è l’interazione tra geni in cui un gene maschera o modifica l’espressione di
+                un altro
+                gene situato in un locus diverso.Esempio classico: nell’albinismo, la mutazione di un gene che blocca la
+                produzione di pigmento maschera il colore determinato da altri geni.L’epistasi altera i rapporti
+                fenotipici
+                attesi negli incroci mendeliani e può essere dominante o recessiva.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;ereditabilità (H) di una malattia complessa?
+            </div>
+            <div class="answer">L’ereditabilità (H) è la proporzione della variabilità fenotipica totale attribuibile ai
+                fattori
+                genetici in una determinata popolazione.Si stima confrontando la concordanza tra gemelli monozigoti e
+                dizigoti.H = 0 → nessuna componente genetica.H = 1 → interamente genetica.Nelle malattie complesse, H è
+                intermedia, indicando contributi sia genetici che ambientali.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;esordio tardivo?</div>
+            <div class="answer">Un tratto o una malattia ha esordio tardivo quando i sintomi compaiono dopo la pubertà o
+                in età
+                adulta.Esempi classici: malattia di Huntington, poliposi familiare.Queste condizioni possono
+                trasmettersi anche
+                se letali, perché l’individuo può riprodursi prima della manifestazione clinica.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;espressività variabile?</div>
+            <div class="answer">L’espressività variabile si verifica quando una stessa mutazione genetica provoca
+                sintomi di
+                gravità diversa tra individui.Tutti manifestano la malattia, ma in forme cliniche diverse.Dipende da
+                fattori
+                genetici modificatori, ambientali o casuali.Esempio classico: Neurofibromatosi di tipo I.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;eterodisomia?</div>
+            <div class="answer">L’eterodisomia è una forma di disomia uniparentale in cui l’individuo eredita due
+                cromosomi
+                diversi dello stesso genitore (cioè entrambi gli omologhi).Si verifica solitamente per errore in meiosi
+                I.Può
+                avere effetti patologici se coinvolge regioni sottoposte a imprinting o porta a trasmissione di
+                mutazioni
+                recessive.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;interfase?</div>
+            <div class="answer">L’interfase è il periodo del ciclo cellulare che separa una mitosi dall’altra. Qui la
+                cellula
+                cresce, svolge le sue funzioni e prepara la divisione. È composta da tre sottofasi: G1, in cui la
+                cellula
+                aumenta di volume e sintetizza RNA e proteine; S, in cui avviene la duplicazione del DNA; G2, in cui si
+                formano
+                microtubuli e membrane necessarie alla mitosi. Durante l’interfase il DNA si trova sotto forma di
+                cromatina, non
+                ancora condensata in cromosomi visibili. In questa fase ci sono anche i checkpoint, che controllano
+                l’assenza di
+                danni al DNA prima di permettere il passaggio alla divisione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;isodisomia?</div>
+            <div class="answer">L’isodisomia è una forma di disomia uniparentale in cui l’individuo eredita due copie
+                identiche
+                dello stesso cromosoma da un unico genitore.Deriva in genere da errore in meiosi II o da duplicazione
+                post-zigotica.Può determinare omozigosi per mutazioni recessive e anomalie da imprinting.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è l&#x27;RFLP?</div>
+            <div class="answer">L’RFLP è un polimorfismo basato su variazioni nella lunghezza dei frammenti di DNA
+                generati da
+                enzimi di restrizione.Una mutazione può creare o abolire un sito di taglio → frammenti di lunghezza
+                diversa tra
+                individui.Analizzando i frammenti (es. con Southern blot), si possono identificare mutazioni o varianti
+                ereditarie.È stato uno dei primi metodi di mappatura genetica e diagnostica molecolare.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la citocinesi?</div>
+            <div class="answer">La citocinesi è la fase finale della divisione cellulare in cui avviene la separazione
+                del
+                citoplasma tra le due cellule figlie.Nelle cellule animali si forma un solco di divisione che strozza la
+                cellula
+                madre; nelle cellule vegetali si forma una parete cellulare nuova.Segue la telofase, completando la
+                divisione.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la codominanza?</div>
+            <div class="answer">Entrambi gli alleli di un gene si esprimono pienamente e simultaneamente nel fenotipo.
+                Nessuno è
+                dominante sull’altro.Esempio classico: gruppo sanguigno AB, dove si esprimono sia l’antigene A sia
+                quello B.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la codominanza?</div>
+            <div class="answer">La codominanza è una forma di ereditarietà in cui entrambi gli alleli di un gene si
+                esprimono
+                pienamente e simultaneamente nell’eterozigote.Nessuno dei due è dominante sull’altro.Un esempio classico
+                è il
+                gruppo sanguigno AB, in cui sono espressi sia l’antigene A sia l’antigene B sulla superficie dei globuli
+                rossi.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la concordanza tra gemelli?</div>
+            <div class="answer">La concordanza indica la presenza dello stesso tratto o malattia in entrambi i gemelli.È
+                usata
+                negli studi genetici per distinguere l’influenza genetica da quella ambientale:Alta concordanza nei
+                gemelli
+                monozigoti → forte componente genetica.Concordanza più bassa nei dizigoti → maggiore ruolo ambientale.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la Cromatina e come si classifica?</div>
+            <div class="answer">La cromatina è il complesso formato da DNA e proteine istoniche e non istoniche, che si
+                trova
+                nel nucleo delle cellule eucariotiche. La sua funzione è impacchettare il DNA, rendendolo più compatto e
+                gestibile durante i processi cellulari come trascrizione e divisione. Si classifica in due forme
+                principali:
+                eucromatina, che è poco condensata e trascrizionalmente attiva (cioè permette l’espressione dei geni),
+                ed
+                eterocromatina, che è più compatta e generalmente inattiva.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la disomia uniparentale?</div>
+            <div class="answer">La disomia uniparentale è la condizione in cui entrambi i cromosomi di una coppia
+                provengono
+                dallo stesso genitore.Può derivare da errori meiotici e successivi “rescue” cromosomici.Può causare
+                malattie
+                se:Coinvolge regioni soggette a imprinting (es. cromosoma 15 → Prader-Willi o Angelman).Porta a
+                omozigosi di
+                mutazioni recessive.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la dominanza incompleta</div>
+            <div class="answer">La dominanza incompleta è una modalità ereditaria in cui nessuno dei due alleli domina
+                completamente sull’altro.Il fenotipo dell’eterozigote è intermedio tra quelli dei due omozigoti.Esempio
+                classico: incrocio tra fiori rossi e bianchi → F₁ con fiori rosa.Questo dimostra che il contributo dei
+                due
+                alleli si combina, senza che uno mascheri l’altro.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la dominanza incompleta?</div>
+            <div class="answer">È una forma di ereditarietà in cui nessuno dei due alleli domina completamente
+                sull’altro. Il
+                fenotipo dell’eterozigote è intermedio tra quelli dei due omozigoti. Esempio: incrocio fiore rosso ×
+                bianco
+                danno fiori rosa.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la fibrosi cistica?</div>
+            <div class="answer">La fibrosi cistica è una malattia genetica autosomica recessiva causata da mutazioni nel
+                gene
+                CFTR.Queste mutazioni alterano il trasporto di ioni cloro e sodio attraverso le membrane cellulari,
+                causando la
+                produzione di secrezioni dense e viscose.Colpisce principalmente apparato respiratorio, pancreas,
+                apparato
+                digerente e riproduttivo.I sintomi includono infezioni respiratorie ricorrenti, difficoltà digestive e
+                infertilità maschile.Per manifestarsi, la mutazione deve essere ereditata da entrambi i genitori
+                portatori.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la fibrosi cistica?</div>
+            <div class="answer">La fibrosi cistica (FC) è una malattia autosomica recessiva causata da mutazioni del
+                gene CFTR
+                (Cystic Fibrosis Transmembrane Conductance Regulator) sul cromosoma 7. La mutazione più frequente è
+                ΔF508, che
+                altera la sintesi e funzione del canale del cloro CFTR.Clinica: secrezioni dense e viscose che
+                determinano
+                infezioni respiratorie ricorrenti, insufficienza pancreatica esocrina, malassorbimento, infertilità
+                maschile
+                (assenza congenita dei dotti deferenti).È una delle malattie genetiche più frequenti nella popolazione
+                caucasica; la diagnosi avviene tramite test del sudore e analisi genetica.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la FISH?</div>
+            <div class="answer">La FISH (ibridazione fluorescente in situ) è una tecnica citogenetica che consente di
+                localizzare sequenze specifiche di DNA su cromosomi o nuclei tramite sonde fluorescenti complementari.È
+                molto
+                utile per diagnosticare riarrangiamenti cromosomici, aneuploidie e sindromi da microdelezione, con
+                risoluzione
+                maggiore rispetto al cariotipo tradizionale.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la fitness riproduttiva?</div>
+            <div class="answer">La fitness riproduttiva misura la capacità di un individuo di trasmettere i propri geni
+                alla
+                generazione successiva.Dipende dal numero di figli nati e dalla loro capacità di sopravvivere e
+                riprodursi.Malattie con fitness ridotta si mantengono nella popolazione solo tramite nuove mutazioni o
+                portatori.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la gametogenesi?</div>
+            <div class="answer">La gametogenesi è il processo di formazione dei gameti (spermatozoi e ovuli) a partire
+                da
+                cellule germinali diploidi.Include una fase meiotica, che riduce il numero di cromosomi da diploide (2n)
+                ad
+                aploide (n), e una fase di maturazione.Negli uomini si chiama spermatogenesi e produce quattro
+                spermatozoi;
+                nelle donne ovogenesi, che produce un ovulo e tre globuli polari.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la Malattia emolitica del neonato?</div>
+            <div class="answer">È una malattia dovuta all’incompatibilità Rh (o più raramente ABO) tra madre e feto.Si
+                verifica
+                quando una madre Rh⁻ produce anticorpi contro gli eritrociti Rh⁺ del feto, ereditati dal padre.Questi
+                anticorpi
+                attraversano la placenta e distruggono i globuli rossi fetali, causando anemia, ittero e nei casi gravi
+                idrope
+                fetale o morte neonatale.La prevenzione si fa con immunoprofilassi anti-D alla madre.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la metilazione del DNA?</div>
+            <div class="answer">La metilazione del DNA consiste nell’aggiunta di gruppi metilici (-CH₃) alla citosina in
+                corrispondenza di sequenze CpG.Questa modifica epigenetica è associata a silenziamento genico stabile e
+                regola
+                fenomeni come imprinting, inattivazione del cromosoma X e regolazione trascrizionale.È fondamentale per
+                il
+                corretto sviluppo embrionale.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la Neurofibromatosi di tipo I?</div>
+            <div class="answer">È una malattia autosomica dominante causata da mutazioni del gene NF1 (cromosoma
+                17).Caratteristiche cliniche: macchie caffelatte, neurofibromi multipli, lentiggini ascellari, noduli di
+                Lisch e
+                rischio aumentato di tumori.Ha penetranza completa ma espressività variabile, quindi i sintomi possono
+                variare
+                molto da persona a persona.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la non disgiunzione meiotica?</div>
+            <div class="answer">La non disgiunzione meiotica è l’errore nella separazione dei cromosomi omologhi (meiosi
+                I) o
+                dei cromatidi fratelli (meiosi II).Produce gameti con numero cromosomico anomalo (n+1 o n−1).Dopo la
+                fecondazione, si ottengono zigoti trisomici o monosomici, causa principale delle aneuploidie (es.
+                trisomia 21).
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la pleiotropia?</div>
+            <div class="answer">Un singolo gene influenza più tratti fenotipici apparentemente non correlati.Esempio:
+                nella
+                fenilchetonuria, una sola mutazione causa effetti su cute, sistema nervoso e comportamento.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la pleiotropia?</div>
+            <div class="answer">La pleiotropia è la situazione in cui un singolo gene influenza più tratti fenotipici
+                apparentemente non correlati.Ad esempio, nella fenilchetonuria (PKU), una sola mutazione nel gene per
+                l’enzima
+                fenilalanina idrossilasi provoca alterazioni cerebrali, cutanee e comportamentali. È frequente nelle
+                malattie
+                genetiche sistemiche.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la segragazione della struttura a croce?</div>
+            <div class="answer">Durante la meiosi in un portatore di traslocazione reciproca, i cromosomi formano una
+                struttura
+                a croce (quadrivalente).La segregazione può avvenire in modi diversi (alternata, adiacente 1, adiacente
+                2),
+                determinando gameti bilanciati o sbilanciati.È un meccanismo chiave per capire il rischio riproduttivo
+                dei
+                portatori.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è la tetraploidia?</div>
+            <div class="answer">La tetraploidia è una condizione in cui le cellule possiedono quattro copie complete del
+                genoma
+                (4n).Di solito deriva da una duplicazione dell’intero assetto cromosomico senza divisione cellulare (es.
+                fallimento della citocinesi).Nell’uomo è incompatibile con la vita: la maggior parte degli embrioni
+                tetraploidi
+                si arresta precocemente.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è locus, allele e gene?</div>
+            <div class="answer">Focus è la posizione precisa di un gene su un cromosoma, come un “indirizzo” genetico.
+                Allele è
+                una delle diverse forme che un gene può avere nello stesso locus (ad esempio, allele per seme giallo o
+                verde).
+                Gli alleli possono essere dominanti o recessivi. Gene è un tratto di DNA che porta l’informazione per
+                costruire
+                una proteina o per svolgere una determinata funzione biologica. È l’unità base dell’ereditarietà.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un carattere autosomico dominante?</div>
+            <div class="answer">È un carattere determinato da un allele situato su un autosoma (cromosoma non sessuale)
+                che si
+                manifesta anche se presente in una sola copia. Basta quindi ereditare una copia mutata (da uno dei
+                genitori) per
+                mostrare il fenotipo. Ogni individuo affetto ha solitamente un genitore affetto.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un carattere autosomico dominante?</div>
+            <div class="answer">Un carattere autosomico dominante è determinato da un allele mutato su un autosoma che
+                si
+                manifesta anche se presente in una sola copia.Ogni individuo affetto ha solitamente un genitore
+                affetto.La
+                trasmissione è verticale, senza salti di generazione, e maschi e femmine sono colpiti in egual misura.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un carattere autosomico recessivo?</div>
+            <div class="answer">È un carattere determinato da un allele mutato localizzato su un autosoma che si
+                manifesta solo
+                se presente in doppia copia (omozigosi).Gli individui affetti hanno di solito genitori portatori sani, e
+                la
+                trasmissione è orizzontale (può “saltare” generazioni).Maschi e femmine hanno la stessa probabilità di
+                essere
+                affetti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un carattere autosomico recessivo?</div>
+            <div class="answer">Un carattere autosomico recessivo si manifesta solo quando sono presenti due alleli
+                mutati sullo
+                stesso locus autosomico.Gli affetti sono di solito figli di portatori sani.Maschi e femmine sono colpiti
+                con la
+                stessa frequenza.La trasmissione è orizzontale, può “saltare” generazioni.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un carattere legato all&#x27;X dominante?</div>
+            <div class="answer">Un carattere legato all’X dominante è causato da una mutazione su un gene del cromosoma
+                X che è
+                dominante, quindi basta una sola copia mutata per manifestarsi.Colpisce sia maschi che femmine, ma
+                spesso in
+                modo più grave nei maschi (che hanno un solo X).Ogni figlio di una madre affetta ha il 50% di
+                probabilità di
+                ereditare la mutazione, mentre i padri affetti trasmettono il carattere solo alle figlie femmine.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un carattere legato all&#x27;X dominante?</div>
+            <div class="answer">Un carattere legato all’X dominante è causato da una mutazione su un gene localizzato
+                sul
+                cromosoma X, che è dominante, quindi basta una sola copia mutata per manifestarsi.Colpisce sia maschi
+                che
+                femmine, ma spesso con maggiore gravità nei maschi (che hanno un solo X).Se la madre è affetta, ogni
+                figlio ha
+                il 50% di rischio di ereditare la mutazione.Se il padre è affetto, tutte le figlie femmine saranno
+                affette, ma
+                nessun figlio maschio.Esempi: ipofosfatemia legata all’X, sindrome di Rett.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un Cariotipo?</div>
+            <div class="answer">Il cariotipo è la rappresentazione ordinata di tutti i cromosomi di un individuo,
+                osservati al
+                microscopio durante la metafase della mitosi. Permette di vedere il numero, la forma e la dimensione dei
+                cromosomi, quindi di identificare anomalie numeriche (come la trisomia 21) o strutturali. Nell’uomo il
+                cariotipo
+                normale è di 46 cromosomi (23 coppie, di cui 22 autosomi e 1 coppia di cromosomi sessuali).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un chiasma?</div>
+            <div class="answer">Il chiasma è il punto di contatto visibile tra due cromatidi non fratelli di cromosomi
+                omologhi
+                durante la profase I della meiosi.Qui avviene il crossing-over, cioè lo scambio di segmenti di DNA tra
+                cromosomi, che aumenta la variabilità genetica della prole.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un Copro di Barr?</div>
+            <div class="answer">Il Corpo di Barr è una massa di cromatina condensata visibile al margine del nucleo
+                delle
+                cellule femminili.Corrisponde a uno dei due cromosomi X inattivato tramite il processo di Lyonizzazione,
+                che
+                avviene precocemente nello sviluppo embrionale.Serve a compensare la diversa quantità di geni tra maschi
+                (XY) e
+                femmine (XX).È presente nelle femmine normali (XX), assente nei maschi normali (XY) e può essere usato
+                per
+                determinare il sesso cromosomico in analisi citogenetiche.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un cromosoma ad anello?</div>
+            <div class="answer">Un cromosoma ad anello si forma quando entrambe le estremità di un cromosoma si rompono
+                e i
+                segmenti terminali si uniscono a formare un cerchio.Durante la formazione si può perdere del materiale
+                genetico
+                terminale.I cromosomi ad anello sono instabili durante la divisione cellulare e possono causare fenotipi
+                variabili.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un emizigote?</div>
+            <div class="answer">Un individuo è emizigote quando possiede una sola copia di un gene in un determinato
+                locus.Succede nei maschi per i geni localizzati sul cromosoma X: non avendo un secondo cromosoma X,
+                qualsiasi
+                allele (mutato o normale) è espresso.È importante nelle malattie legate all’X, che nei maschi si
+                manifestano
+                anche se recessive.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un eterozigote composto?</div>
+            <div class="answer">Individuo che possiede due mutazioni diverse sullo stesso gene, una per ciascun
+                allele.Esempio:
+                nella emocromatosi, due mutazioni diverse del gene HFE (H63D/C282Y) causano la malattia pur non essendo
+                la
+                stessa mutazione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un eterozigote composto?</div>
+            <div class="answer">Un eterozigote composto possiede due mutazioni diverse nello stesso gene, una per
+                ciascun
+                allele.Non è omozigote (mutazione identica), ma può comunque manifestare la malattia se entrambe le
+                mutazioni
+                sono patogene.È comune in molte malattie autosomiche recessive (es. fibrosi cistica).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un eterozigote?</div>
+            <div class="answer">Individuo che possiede due alleli diversi per un gene in un dato locus (es. Aa). Negli
+                autosomi
+                dominanti, l’eterozigote è di solito affetto perché l’allele mutato domina su quello normale.Negli
+                autosomi
+                recessivi, l’eterozigote è portatore sano: non manifesta la malattia ma può trasmettere la mutazione.In
+                alcuni
+                casi particolari (dominanza incompleta o codominanza), l’eterozigote può esprimere un fenotipo
+                intermedio o
+                doppio.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un gene modificatore?</div>
+            <div class="answer">Un gene modificatore è un gene che altera l’espressione fenotipica di un altro gene
+                senza
+                mascherarla completamente.Può influenzare la gravità, la penetranza o l’espressività di una malattia
+                genetica.Esempio: geni che modificano la severità della fibrosi cistica o della talassemia.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un gene?</div>
+            <div class="answer">Un gene è l’unità funzionale del DNA, localizzata in un preciso locus sul cromosoma. È
+                composto
+                da sequenze codificanti (esoni), sequenze non codificanti (introni) e regioni regolatrici (TATA box,
+                promotore,
+                codoni di stop). Fornisce le istruzioni per produrre una proteina o una funzione specifica. I geni sono
+                circa
+                20–25.000 nel genoma umano, ma rappresentano solo l’1,5% del DNA totale.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un incrocio monoibrido?</div>
+            <div class="answer">Un incrocio monoibrido è un incrocio genetico che coinvolge un solo carattere alla
+                volta.Gli
+                individui differiscono per un solo gene con due alleli (es. AA × aa).Nella F₁ gli ibridi sono tutti
+                eterozigoti
+                e mostrano il fenotipo dominante; nella F₂ si ottiene il classico rapporto fenotipico 3:1 e genotipico
+                1:2:1,
+                secondo le leggi di Mendel.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un isocromosoma?</div>
+            <div class="answer">Un isocromosoma è un cromosoma anomalo formato da due copie dello stesso braccio (p o q)
+                e
+                assenza dell’altro braccio.Deriva da una divisione trasversale anomala del centromero.Esempio classico:
+                isocromosoma Xq nella sindrome di Turner.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un mosaicismo?</div>
+            <div class="answer">Il mosaicismo è la presenza in uno stesso individuo di due o più linee cellulari con
+                diverso
+                patrimonio genetico, ma derivate da un unico zigote.Deriva da errori mitotici post-zigotici.Può essere
+                limitato
+                a certi tessuti (mosaicismo somatico) o coinvolgere cellule germinali (mosaicismo germinale).Può
+                influenzare la
+                gravità del fenotipo (es. sindrome di Down mosaico).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un omozigote?</div>
+            <div class="answer">Un individuo è detto omozigote per un determinato gene quando possiede due alleli
+                identici nello
+                stesso locus cromosomico (AA o aa).Se entrambi gli alleli sono normali, l’individuo è omozigote sano; se
+                entrambi sono mutati, è omozigote mutato e può manifestare la malattia (nelle condizioni recessive).Gli
+                omozigoti trasmettono sempre lo stesso allele ai figli e mostrano un fenotipo stabile e uniforme per
+                quel
+                carattere</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un omozigote?</div>
+            <div class="answer">Un individuo è omozigote per un gene quando possiede due alleli identici nello stesso
+                locus (AA
+                o aa).Gli omozigoti trasmettono sempre lo stesso allele ai figli.Nelle malattie recessive, la condizione
+                patologica si manifesta solo negli omozigoti mutati.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un portatore sano?</div>
+            <div class="answer">Un portatore sano è un individuo che possiede una sola copia mutata di un gene recessivo
+                ma non
+                manifesta la malattia perché l’altro allele è normale.Può però trasmettere la mutazione ai figli. Se
+                entrambi i
+                genitori sono portatori dello stesso gene mutato, esiste un 25% di probabilità per ogni gravidanza di
+                avere un
+                figlio affetto.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un portatore sano?</div>
+            <div class="answer">Un portatore sano è un individuo che possiede una sola copia mutata di un gene
+                recessivo, ma non
+                manifesta la malattia.Può trasmettere la mutazione alla prole.Se entrambi i genitori sono portatori
+                dello stesso
+                gene, esiste un 25% di rischio di avere figli affetti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è un Quadrato di Punnett?</div>
+            <div class="answer">Il Quadrato di Punnett è una rappresentazione grafica che permette di prevedere le
+                possibili
+                combinazioni genotipiche e fenotipiche della prole.Si scrivono gli alleli di un genitore in riga e
+                quelli
+                dell’altro in colonna; incrociandoli si ottengono tutte le combinazioni possibili.È molto utile per
+                visualizzare
+                i risultati attesi degli incroci mendeliani.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una aneuploidia?</div>
+            <div class="answer">L’aneuploidia è l’alterazione del numero di singoli cromosomi (non dell’intero assetto
+                genomico).Può essere una trisomia (es. 2n+1) o una monosomia (2n−1).È causata spesso da nondisgiunzione
+                meiotica
+                e può portare a malattie cromosomiche (es. trisomia 21, monosomia X).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una chimera?</div>
+            <div class="answer">Una chimera è un individuo costituito da due o più linee cellulari geneticamente
+                differenti
+                provenienti da zigoti distinti.Può derivare dalla fusione di due embrioni nelle prime fasi dello
+                sviluppo o da
+                trapianti cellulari (es. midollo osseo).Le cellule coesistono nello stesso organismo e possono essere
+                distribuite in modo variabile nei tessuti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una Copy Number Variation?</div>
+            <div class="answer">Le CNV sono variazioni nel numero di copie di segmenti di DNA (da 1 kb a diversi Mb)
+                presenti
+                nel genoma.Possono essere delezioni o duplicazioni e influenzano uno o più geni.Molte CNV sono benigne,
+                ma
+                alcune sono associate a malattie genetiche, disabilità intellettive o predisposizione a patologie
+                complesse.Si
+                rilevano con tecniche come array-CGH o sequenziamento genomico.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una depurinazione?</div>
+            <div class="answer">La depurinazione è la perdita spontanea di una base purinica (adenina o guanina) dal
+                DNA, con
+                rottura del legame glicosidico.Si forma un sito apurinico (AP), privo di base, che se non riparato può
+                portare a
+                errori di replicazione e mutazioni.È un evento comune e normalmente corretto dai sistemi di riparazione
+                del DNA.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una fenocopia?</div>
+            <div class="answer">Una fenocopia è un fenotipo patologico che imita una malattia genetica, ma che è causato
+                da
+                fattori ambientali e non da una mutazione ereditaria.Esempio: malformazioni fetali da rosolia materna
+                possono
+                simulare una sindrome genetica.Le fenocopie non sono trasmissibili geneticamente, ma possono rendere
+                difficile
+                la diagnosi differenziale.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una linea pura?</div>
+            <div class="answer">Una linea pura è una popolazione di individui che, se incrociati tra loro, producono
+                discendenti
+                tutti uguali per uno specifico carattere.Questo avviene perché gli individui sono omozigoti per il gene
+                che
+                controlla quel carattere, quindi non introducono variazioni nella prole.Le linee pure sono fondamentali
+                negli
+                esperimenti di genetica (es. Mendel) per ottenere risultati prevedibili e stabili.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una malattia complessa o multifattoriale?</div>
+            <div class="answer">Una malattia complessa (o multifattoriale) è determinata dall’interazione di più geni
+                (poligenica) con fattori ambientali.Non segue modalità mendeliane semplici e presenta una
+                predisposizione
+                genetica modulata da elementi ambientali (dieta, stile di vita, infezioni…).Mostra spesso ereditarietà
+                familiare, ma con variabilità individuale elevata.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una monosomia?</div>
+            <div class="answer">La monosomia è una condizione cromosomica in cui manca un cromosoma da una coppia
+                (2n−1).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una mutazione de novo?</div>
+            <div class="answer">Una mutazione de novo è una mutazione nuova, non presente nei genitori, che si verifica
+                per la
+                prima volta nello zigote o in una cellula germinale.Queste mutazioni spiegano la comparsa di malattie
+                autosomiche dominanti in famiglie senza precedenti (es. acondroplasia, neurofibromatosi I).Il rischio di
+                ricorrenza per i fratelli è generalmente basso.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una mutazione dinamica?</div>
+            <div class="answer">Una mutazione dinamica è un tipo di mutazione caratterizzata dall’espansione instabile
+                di brevi
+                sequenze ripetute (es. triplette) all’interno di un gene.La lunghezza delle ripetizioni può aumentare
+                nelle
+                generazioni successive, peggiorando il fenotipo (anticipazione).Esempi:Malattia di Huntington espansione
+                CAG.
+                Distrofia miotonica espansione CTG. Sindrome dell’X fragile espansione CGG.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una mutazione dovuta ad una forma tautomerica?
+            </div>
+            <div class="answer">Le forme tautomere sono varianti temporanee delle basi azotate (A, T, G, C) dovute a
+                spostamenti
+                di atomi di idrogeno.Questi spostamenti possono far sì che una base assuma una forma rara (es. A imino,
+                C
+                enolica) che si appaia in modo anomalo durante la replicazione del DNA.Il risultato è una sostituzione
+                puntiforme (transizione) nella nuova catena.Esempio: la forma tautomerica rara della citosina può
+                appaiarsi con
+                adenina invece che con guanina, generando una mutazione stabile dopo un ciclo replicativo.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una mutazione e quali sono le sue classificazioni?
+            </div>
+            <div class="answer">Una mutazione è un cambiamento permanente nella sequenza del DNA.Può avvenire
+                spontaneamente o
+                essere indotta da agenti mutageni.Le mutazioni si classificano in base a:Tipo di alterazione: puntiformi
+                (sostituzioni), inserzioni, delezioni, riarrangiamenti cromosomici.Effetto funzionale: missenso,
+                nonsenso,
+                frameshift, silenti.Cellule coinvolte: germinali (ereditarie) o somatiche (non
+                trasmissibili).Estensione:
+                geniche, cromosomiche o genomiche.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una mutazione nonsense?</div>
+            <div class="answer">Una mutazione nonsense è una sostituzione puntiforme che trasforma un codone per un
+                amminoacido
+                in un codone di stop prematuro.Il risultato è la produzione di una proteina tronca e non funzionale,
+                spesso
+                soggetta a degradazione (NMD).Esempio: malattie genetiche come la distrofia muscolare di Duchenne
+                possono
+                derivare da questo tipo di mutazione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una premutazione?</div>
+            <div class="answer">La premutazione è una espansione intermedia di sequenze ripetute (come triplette) che
+                non causa
+                ancora la malattia, ma è instabile e può espandersi ulteriormente nelle generazioni successive,
+                diventando una
+                mutazione patologica.Esempio: nella Sindrome dell’X fragile, una premutazione di 55–200 triplette CGG
+                può
+                espandersi a &gt;200 triplette nella linea germinale materna, causando la forma completa nella prole.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una regione pseudoautosomica?</div>
+            <div class="answer">Sono piccole regioni di omologia tra i cromosomi X e Y che si ricombinano durante la
+                meiosi
+                maschile. I geni presenti in queste regioni si comportano come autosomici: sono ereditati sia dai maschi
+                che
+                dalle femmine e presenti in doppia copia.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una restrizione o costrizione primaria?</div>
+            <div class="answer">La costrizione primaria è il punto del cromosoma in cui si trova il centromero, cioè la
+                regione
+                che tiene uniti i due cromatidi fratelli. È fondamentale perché qui si attaccano le fibre del fuso
+                mitotico
+                durante la divisione cellulare, permettendo la corretta separazione dei cromatidi verso le cellule
+                figlie. La
+                posizione del centromero determina anche la forma del cromosoma (metacentrico, submetacentrico,
+                acrocentrico o
+                telocentrico).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una traslocazione reciproca?</div>
+            <div class="answer">Una traslocazione reciproca è lo scambio di segmenti tra due cromosomi non omologhi.Se
+                non si
+                perde né si guadagna materiale genetico bilanciata, portatore sano ma con rischio riproduttivo.Se c’è
+                perdita/duplicazione sbilanciata, con possibili effetti patologici.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cos&#x27;è una traslocazione robertsoniana?</div>
+            <div class="answer">Una traslocazione robertsoniana è la fusione di due cromosomi acrocentrici (es. 13, 14,
+                15, 21,
+                22) nel punto del centromero.Si forma un unico cromosoma grande, con perdita dei bracci corti (di solito
+                non
+                contenenti geni essenziali).Il portatore è clinicamente normale, ma può produrre gameti sbilanciati →
+                rischio
+                aumentato di trisomie, come la trisomia 21 familiare (14;21).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cosa sono due geni sintenici?</div>
+            <div class="answer">Due geni sintenici sono geni che si trovano sullo stesso cromosoma indipendentemente
+                dalla loro
+                distanza fisica.Se sono molto vicini, tendono a non segregare indipendentemente e possono essere
+                geneticamente
+                associati (linkage).Se sono lontani, possono comportarsi come se fossero indipendenti, poiché i
+                crossing-over
+                possono separarli durante la meiosi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci cosa sono gli eteroduplici?</div>
+            <div class="answer">1 Gli eteroduplici sono molecole di DNA a doppia elica formate da due filamenti non
+                completamente complementari, provenienti da sequenze leggermente diverse.Possono formarsi, ad esempio,
+                quando si
+                appaiano filamenti normali e mutati.La presenza di mismatch può essere rilevata con tecniche specifiche,
+                utili
+                per screening di mutazioni puntiformi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci la legge dell&#x27;assortimento indipendente?</div>
+            <div class="answer">La seconda legge di Mendel afferma che i geni situati su cromosomi diversi si
+                distribuiscono nei
+                gameti in modo indipendente.Ciò significa che la trasmissione di un allele per un gene non influenza la
+                trasmissione di un allele di un altro gene.Questa legge si osserva negli incroci doppioibridi, dove
+                nella F₂
+                appare un rapporto fenotipico tipico 9:3:3:1.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci la legge della dominanza?</div>
+            <div class="answer">La terza legge di Mendel afferma che quando si incrociano due individui di linea pura
+                che
+                differiscono per un carattere, nella generazione F₁ compare solo il fenotipo dominante.L’allele
+                dominante
+                maschera l’effetto di quello recessivo nell’eterozigote.Il carattere recessivo può però ricomparire
+                nella F₂,
+                quando si ricombinano due alleli recessivi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Definisci la legge sulla segragazione?</div>
+            <div class="answer">La prima legge di Mendel afferma che ogni individuo possiede due alleli per ciascun
+                carattere e
+                che questi si separano (segregano) durante la formazione dei gameti.Ogni gamete riceve solo uno dei due
+                alleli.Alla fecondazione, i due alleli parentali si riuniscono in modo casuale, ricostituendo la coppia
+                genica
+                nel nuovo individuo.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">descrivere la beta talassemia intermedia?</div>
+            <div class="answer">La beta talassemia intermedia è una forma clinicamente intermedia tra la talassemia
+                minor
+                (trait) e la major. Genetica: dovuta a mutazioni nei geni della catena β-globinica che riducono (ma non
+                aboliscono completamente) la produzione di β-globina.Clinica:Anemia moderata, spesso diagnosticata in
+                età
+                scolare o adolescenziale.Non richiede trasfusioni regolari, ma può necessitare trasfusioni occasionali
+                in
+                situazioni di stress.Possibili deformità ossee (espansione midollare), splenomegalia e complicanze da
+                sovraccarico di ferro se sottoposti a trasfusioni ripetute.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">descrivere la reazione e fasi di PCR?</div>
+            <div class="answer">La PCR (Polymerase Chain Reaction) è una tecnica di biologia molecolare che permette di
+                amplificare rapidamente una specifica sequenza di DNA in vitro.La reazione richiede:DNA stampo, due
+                primer
+                specifici, DNA polimerasi termostabile (es. Taq), nucleotidi (dNTP) e tampone.Si articola in cicli
+                ripetuti di
+                tre fasi:Denaturazione (94–95 °C) → separazione dei filamenti di DNA.Appaiamento o annealing (50–65 °C)
+                → i
+                primer si legano alle sequenze complementari.Estensione (72 °C) → la polimerasi sintetizza i nuovi
+                filamenti.Ripetendo i cicli (≈25–35), si ottiene un’amplificazione esponenziale del frammento target.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivere le fasi della tecnica MLPA e a cosa serve?</div>
+            <div class="answer">La MLPA (Multiplex Ligation-dependent Probe Amplification) è una tecnica molecolare
+                usata per
+                identificare delezioni e duplicazioni di specifiche regioni geniche (es. esoni) in modo rapido e
+                quantitativo.Le
+                fasi principali sono:Denaturazione del DNA → separazione dei filamenti bersaglio.Ibridazione delle sonde
+                → due
+                metà di sonda si appaiano ai lati della regione target.Ligazione → se entrambe le metà si appaiano
+                correttamente, vengono unite da una ligasi.PCR multiplex → amplificazione simultanea di tutte le sonde
+                ligate
+                con primer universali.Separazione e analisi dei frammenti (elettroforesi capillare) → si confronta
+                l’intensità
+                dei picchi con un campione di riferimento per individuare eventuali perdite o duplicazioni.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi almeno tre caratteristiche dell&#x27;eredità mitocondrale?
+            </div>
+            <div class="answer">Tre caratteristiche fondamentali:1)Trasmissione esclusivamente materna → solo la madre
+                trasmette
+                i mitocondri ai figli.2)Tutti i figli di una madre affetta possono ereditare la mutazione, ma la gravità
+                può
+                variare.3)Eteroplasmia → nelle cellule coesistono mitocondri normali e mutati; la proporzione determina
+                la
+                severità clinica.Altre caratteristiche: espressività variabile e assenza di trasmissione padre–figli.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi cos&#x27;è il fenomeno dell&#x27;imprinting e fai un paragone
+                tra due
+                sindromi umane che ne sono esempio?</div>
+            <div class="answer">L’imprinting genomico è un fenomeno epigenetico in cui alcuni geni vengono espressi solo
+                dall’allele materno o paterno, mentre l’altro è silenziato tramite metilazione.La perdita dell’allele
+                attivo
+                (per delezione, mutazione o disomia uniparentale) provoca malattia.Due sindromi classiche sono:Sindrome
+                di
+                Prader–Willi → perdita dell’allele paterno nella regione 15q11–q13 → ipotonia, obesità, ipogonadismo,
+                ritardo
+                mentale.Sindrome di Angelman → perdita dell’allele materno nella stessa regione → ritardo grave,
+                linguaggio
+                assente, crisi epilettiche, risate frequenti.Stessa regione, ma diverso genitore coinvolto = fenotipi
+                completamente distinti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi cos&#x27;è l&#x27;effetto collo di bottiglia?</div>
+            <div class="answer">L’effetto collo di bottiglia si verifica quando una popolazione subisce una drastica
+                riduzione
+                numerica (es. catastrofi, epidemie). Solo un piccolo numero di individui sopravvive, e la nuova
+                popolazione
+                risultante ha ridotta variabilità genetica e può mostrare cambiamenti casuali nelle frequenze alleliche
+                rispetto
+                alla popolazione originale.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi cos&#x27;è l&#x27;effetto del fondatore?</div>
+            <div class="answer">L’effetto del fondatore avviene quando un piccolo gruppo di individui si separa da una
+                popolazione più grande per colonizzare un nuovo ambiente.La nuova popolazione deriva geneticamente dai
+                “fondatori” e può avere frequenze alleliche molto diverse dalla popolazione di origine, con possibile
+                aumento di
+                alcune malattie genetiche rare (es. malattia di Tay–Sachs negli ebrei ashkenaziti).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi cos&#x27;è la deriva genetica?</div>
+            <div class="answer">La deriva genetica è una variazione casuale delle frequenze alleliche in una
+                popolazione, dovuta
+                al caso e non alla selezione naturale. È particolarmente rilevante nelle piccole popolazioni, dove può
+                portare
+                alla perdita o fissazione casuale di alleli nel tempo, riducendo la variabilità genetica complessiva.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi cos&#x27;è la diagnosi prenatale e di quali tecniche si serve?
+            </div>
+            <div class="answer">La diagnosi prenatale comprende l’insieme delle indagini eseguite durante la gravidanza
+                per
+                individuare anomalie cromosomiche, genetiche o malformative del feto.Si suddivide in: Tecniche non
+                invasive
+                (nessun rischio per il feto):Ecografia → per valutare morfologia e accrescimento fetale.Test combinato
+                (translucenza nucale + markers biochimici) → screening per trisomie (es. 21, 18, 13).DNA fetale libero
+                (NIPT) →
+                analisi di frammenti di DNA fetale circolante nel sangue materno, utile per rilevare aneuploidie più
+                comuni. Poi
+                tecniche invasive (richiedono prelievo fetale): Villocentesi (10–12 settimane) → prelievo di villi
+                coriali.Amniocentesi (15–18 settimane) → prelievo di liquido amniotico con cellule fetali.I campioni
+                vengono
+                analizzati con cariotipo, QF-PCR, array-CGH, FISH o analisi molecolari mirate. Lo scopo è fornire
+                informazioni
+                diagnostiche precoci e precise per decisioni mediche o genetiche consapevoli.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi cos&#x27;è la fitness?</div>
+            <div class="answer">La fitness (o fitness riproduttiva) è la capacità di un genotipo di contribuire alla
+                generazione
+                successiva, misurata in termini di numero medio di discendenti fertili prodotti. Un genotipo con alta
+                fitness ha
+                maggiore probabilità di trasmettersi; mutazioni con fitness ridotta tendono a scomparire dalla
+                popolazione nel
+                tempo.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi cosa sono le Malattie Mitocondriale e fai un esempio?</div>
+            <div class="answer">Le malattie mitocondriali sono un gruppo eterogeneo di patologie dovute a mutazioni del
+                DNA
+                mitocondriale (mtDNA) o, più raramente, di geni nucleari che codificano proteine mitocondriali.Causano
+                deficit
+                nella fosforilazione ossidativa, con ridotta produzione di energia e danno cellulare
+                multisistemico.Esempio:MELAS (Encefalomiopatia mitocondriale con acidosi lattica ed episodi tipo ictus)
+                → dovuta
+                spesso alla mutazione A3243G nel tRNA^Leu.Sintomi: episodi neurologici tipo ictus, acidosi lattica,
+                epilessia,
+                sordità, ritardo nella crescita.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi la metodica citogenetica FISH?</div>
+            <div class="answer">La FISH utilizza sonde di DNA marcate con fluorocromi che si ibridano a specifiche
+                sequenze
+                cromosomiche in cellule o nuclei fissati.Dopo denaturazione e ibridazione, i segnali fluorescenti
+                vengono
+                osservati al microscopio.Permette di identificare delezioni, duplicazioni, traslocazioni e
+                riarrangiamenti anche
+                submicroscopici, in tempi relativamente rapidi.Può essere applicata a cariotipo metafasico o nuclei
+                interfasici.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi la metodica citogenetica MLPA?</div>
+            <div class="answer">La MLPA consente di rilevare delezioni e duplicazioni specifiche di esoni o regioni
+                cromosomiche.Si basa su 5 fasi principali:Denaturazione del DNA.Ibridazione di coppie di sonde
+                specifiche.Ligazione delle sonde se perfettamente appaiate.PCR multiplex con primer universali.Analisi
+                elettroforetica quantitativa.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi la metodica citogenetica QF-PCR?</div>
+            <div class="answer">La QF-PCR è una tecnica rapida per la diagnosi di aneuploidie comuni (cromosomi 13, 18,
+                21, X,
+                Y).Si amplificano microsatelliti (STR) specifici per questi cromosomi, utilizzando primer fluorescenti.I
+                prodotti vengono separati per elettroforesi capillare e analizzati in base all’intensità dei
+                picchi.Permette
+                risultati in 24–48 ore ed è usata soprattutto per la diagnosi prenatale rapida.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Acondroplasia?</div>
+            <div class="answer">Genetica: è causata da mutazioni attivanti del gene FGFR3 (Fibroblast Growth Factor
+                Receptor 3)
+                sul cromosoma 4, che determinano un’eccessiva inibizione della crescita cartilaginea.La mutazione più
+                comune è
+                G380R.Modalità di trasmissione: autosomica dominante, ma la maggior parte dei casi deriva da mutazioni
+                de novo
+                (soprattutto con età paterna avanzata).Clinica:Bassa statura sproporzionata con accorciamento degli arti
+                prossimali.Macrocefalia con fronte prominente e radice nasale depressa.Colonna vertebrale con lordosi
+                lombare e
+                possibili stenosi del canale vertebrale.L’intelligenza è normale e l’aspettativa di vita può essere
+                normale, ma
+                possono esserci complicanze neurologiche o ortopediche.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                CADASIL?</div>
+            <div class="answer">Genetica: la CADASIL (Cerebral Autosomal Dominant Arteriopathy with Subcortical Infarcts
+                and
+                Leukoencephalopathy) è causata da mutazioni nel gene NOTCH3 sul cromosoma 19 .La trasmissione è
+                autosomica
+                dominante e la mutazione determina accumulo anomalo della proteina NOTCH3 nelle cellule muscolari lisce
+                dei vasi
+                cerebrali, con danno vascolare progressivo.Clinica: esordio tra i 30 e i 50 anni, con:Episodi ischemici
+                ricorrenti (ictus o TIA).Cefalee emicraniche frequenti, spesso con aura.Declino cognitivo progressivo e
+                disturbi
+                psichiatrici (depressione, alterazioni della personalità).Progressiva leucoencefalopatia visibile alla
+                risonanza
+                magnetica (iperintensità della sostanza bianca).La malattia è progressiva e attualmente non esiste una
+                terapia
+                risolutiva.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Corea di Huntington?</div>
+            <div class="answer">Genetica: è una malattia autosomica dominante causata da espansione della tripletta CAG
+                nel gene
+                HTT sul cromosoma 4.Normale: &lt;35 ripetizioni; patologico: &gt;40 ripetizioni.Un numero maggiore di
+                ripetizioni → esordio più precoce (fenomeno di anticipazione).\Clinica: esordio tipico tra i 30 e i 50
+                anni
+                con:Disturbi motori → movimenti involontari coreici, incoordinazione, peggioramento progressivo.Declino
+                cognitivo → perdita di memoria, demenza progressiva.Disturbi psichiatrici → irritabilità, depressione,
+                psicosi.È
+                una malattia neurodegenerativa progressiva e letale entro 15–20 anni dall’esordio.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Disturbo dello spettro Autistico?</div>
+            <div class="answer">Genetica: l’ASD è una malattia complessa multifattoriale, con forte componente genetica
+                e
+                contributi ambientali.Coinvolge numerosi geni legati allo sviluppo neuronale e sinaptico; in alcuni casi
+                sono
+                presenti anomalie cromosomiche o CNV.Clinica: compare nei primi 3 anni di vita con deficit nella
+                comunicazione e
+                interazione sociale, comportamenti ripetitivi e interessi ristretti, ipersensibilità sensoriale e
+                difficoltà nel
+                linguaggio.La gravità è molto variabile; alcuni pazienti presentano disabilità intellettiva, altri hanno
+                intelligenza nella norma o superiore.Non esiste una cura, ma interventi precoci migliorano la prognosi.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Fibrosi Cistica?</div>
+            <div class="answer">Genetica: è una malattia autosomica recessiva causata da mutazioni nel gene CFTR (Cystic
+                Fibrosis Transmembrane Conductance Regulator) sul cromosoma 7.La mutazione più frequente è ΔF508, che
+                altera la
+                sintesi e la funzione del canale del cloro CFTR.Clinica: Secrezioni dense e viscose → ostruzione dei
+                dotti e
+                infezioni ricorrenti. Apparato respiratorio: bronchiectasie, infezioni croniche (Pseudomonas). Pancreas:
+                insufficienza esocrina e malassorbimento.Apparato riproduttivo maschile: azoospermia ostruttiva (CBAVD).
+                È una
+                delle malattie genetiche più frequenti nella popolazione caucasica; la diagnosi si basa su test del
+                sudore e
+                analisi molecolare.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Malattia di Huntington?</div>
+            <div class="answer">Genetica: malattia autosomica dominante causata da espansione di triplette CAG nel gene
+                HTT sul
+                cromosoma 4.Normale: &lt;35 ripetizioni; patologico: &gt;40. Numero maggiore = esordio più precoce
+                (anticipazione).Clinica: esordio tipico tra i 30–50 anni, con disturbi motori (corea), declino cognitivo
+                progressivo e alterazioni psichiatriche.È neurodegenerativa e letale nel giro di 15–20 anni.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Malattia di Pompe?</div>
+            <div class="answer">Genetica: è una malattia autosomica recessiva causata da mutazioni nel gene GAA, che
+                codifica
+                per l’enzima alfa-glucosidasi acida.Il deficit enzimatico determina accumulo di glicogeno nei lisosomi,
+                soprattutto nel muscolo scheletrico e cardiaco.Clinica:Forma infantile classica: esordio precoce, grave
+                ipotonia
+                (“floppy baby”), cardiomegalia, insufficienza respiratoria → esito fatale nel 1° anno se non
+                trattata.Forma
+                tardiva: esordio variabile, debolezza muscolare progressiva, coinvolgimento respiratorio, ma senza
+                cardiomegalia
+                severa.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Osteogenesi imperfetta?</div>
+            <div class="answer">Genetica: è una malattia ereditaria del tessuto connettivo, causata nella maggior parte
+                dei casi
+                da mutazioni nei geni COL1A1 e COL1A2, che codificano per le catene del collagene di tipo I .Modalità di
+                trasmissione: principalmente autosomica dominante, ma esistono anche forme autosomiche recessive più
+                rare.Le
+                mutazioni compromettono la quantità e/o la qualità del collagene, rendendo le ossa
+                fragili.Clinica:Fragilità
+                ossea con fratture multiple anche per traumi minimi.Bassa statura e deformità scheletriche
+                progressive.Sclere
+                blu (trasparenza della sclera dovuta a collagene alterato).Possibili denti fragili (dentinogenesi
+                imperfetta),
+                ipoacusia neurosensoriale progressiva e lassità legamentosa.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome del triplo X?</div>
+            <div class="answer">Genetica: presenza di un cromosoma X extra nelle femmine 47,XXX.Clinica: fenotipo
+                femminile
+                normale, spesso alta statura; possibile lieve ritardo del linguaggio o dell’apprendimento, ma fertilità
+                solitamente normale.Molte donne restano non diagnosticate, poiché i segni clinici possono essere lievi o
+                assenti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome dell&#x27;X fragile?</div>
+            <div class="answer">Genetica: espansione della tripletta CGG (&gt;200 ripetizioni) nel gene FMR1 sul
+                cromosoma
+                X.L’espansione causa metilazione del promotore e silenziamento del gene → deficit di proteina FMRP,
+                importante
+                nello sviluppo neuronale.Clinica: è la prima causa ereditaria di ritardo mentale negli uomini. Caratteri
+                tipici:
+                volto allungato, padiglioni auricolari grandi, macroorchidismo post-puberale, iperattività, disturbi
+                dell’apprendimento e tratti autistici.Le femmine eterozigoti possono mostrare fenotipi lievi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome dell&#x27;X fragile?</div>
+            <div class="answer">Genetica: causata da un’espansione della tripletta CGG (&gt;200 ripetizioni) nel gene
+                FMR1 sul
+                cromosoma X.Questa espansione induce metilazione del promotore e silenziamento del gene, con conseguente
+                deficit
+                della proteina FMRP, fondamentale per lo sviluppo neuronale.Modalità di trasmissione: dominante legata
+                all’X con
+                penetranza variabile.Clinica:È la prima causa ereditaria di disabilità intellettiva nei maschi.Ritardo
+                mentale
+                di grado variabile, difficoltà di linguaggio, disturbi dell’apprendimento e comportamenti
+                autistici.Caratteri
+                fisici: volto allungato, padiglioni auricolari grandi e macroorchidismo post-puberale.Nelle femmine
+                eterozigoti,
+                il fenotipo è generalmente più lieve grazie all’inattivazione casuale del cromosoma X.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome della 5-alfa-reduttasi?</div>
+            <div class="answer">Questa sindrome è causata da mutazioni nel gene SRD5A2 (autosomico recessivo) che
+                codifica per
+                l’enzima 5-alfa-reduttasi tipo 2, responsabile della conversione del testosterone in diidrotestosterone
+                (DHT).Il
+                cariotipo è 46,XY, ma la mancanza di DHT provoca ambiguità genitale o fenotipo femminile alla nascita,
+                perché
+                DHT è essenziale per la virilizzazione dei genitali esterni.Durante la pubertà, l’aumento di
+                testosterone può
+                determinare una parziale mascolinizzazione.Clinicamente si osservano genitali atipici, testicoli
+                ritenuti e
+                identità di genere variabile; la fertilità è spesso compromessa.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Angelman?</div>
+            <div class="answer">Genetica: causata da delezione o mutazione della regione 15q11–q13 di origine materna,
+                oppure da
+                disomia uniparentale paterna o difetti di imprinting.Clinica: grave ritardo psicomotorio, assenza o
+                linguaggio
+                molto limitato, atassia, risate frequenti e immotivate (detta “happy puppet”), convulsioni e
+                microcefalia.La
+                trasmissione è legata a meccanismi di imprinting genomico: la copia paterna del gene è normalmente
+                silenziata,
+                quindi la perdita di quella materna causa la malattia.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Cri-du-Chat?</div>
+            <div class="answer">Genetica: delezione parziale del braccio corto del cromosoma.Clinica: pianto
+                caratteristico
+                simile al miagolio (da cui il nome), microcefalia, faccia rotonda, ritardo psicomotorio e mentale,
+                ipotonia e
+                malformazioni cardiache.La gravità clinica varia in base alla dimensione della delezione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Down?</div>
+            <div class="answer">Genetica: presenza di una copia extra del cromosoma 21 (trisomia libera soprattutto,
+                traslocazione Robertsoniana o mosaicismo).Clinica: dismorfismi tipici (viso piatto, occhi a mandorla con
+                piega
+                epicantica, lingua protrusa), ipotonia neonatale, ritardo psicomotorio e cognitivo variabile, mani corte
+                e
+                larghe con plica palmare unica, occipite piatto.Comorbidità frequenti: cardiopatie congenite (es.
+                difetti del
+                setto interventricolare), malformazioni gastrointestinali, rischio aumentato di leucemia linfoblastica
+                acuta e
+                malattia di Alzheimer precoce (dovuta alla presenza extra del gene APP).Fertilità: ridotta nelle
+                femmine,
+                assente nei maschi; età materna avanzata è un fattore di rischio importante per la non-disgiunzione
+                meiotica.Prognosi: migliorata grazie alle cure mediche; la speranza di vita media può superare i 60
+                anni.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Down?</div>
+            <div class="answer">Genetica: causata dalla presenza di una copia extra del cromosoma 21.Trisomia libera
+                (95% dei
+                casi) → errore di non disgiunzione meiotica.Traslocazione Robertsoniana (4%) → parte del 21 si lega ad
+                altro
+                cromosoma (es. 14).Mosaicismo (1%) → coesistenza di linee cellulari normali e trisomiche.Il rischio
+                aumenta con
+                età materna avanzata.Clinica:Dismorfismi caratteristici: viso piatto, occhi a mandorla con piega
+                epicantica,
+                lingua protrusa, occipite piatto, plica palmare unica.Ipotonia neonatale e ritardo dello sviluppo
+                psicomotorio.Ritardo cognitivo variabile, generalmente da lieve a moderato.Alta frequenza di cardiopatie
+                congenite, anomalie gastrointestinali, rischio di leucemie e Alzheimer precoce.Fertilità ridotta; nei
+                maschi
+                generalmente assente.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Edwards?</div>
+            <div class="answer">Genetica: copia extra del cromosoma 18.Clinica: ritardo della crescita prenatale,
+                dismorfismi
+                cranio-facciali, mani chiuse con dita sovrapposte, malformazioni cardiache e renali.Grave compromissione
+                neurologica e alta mortalità neonatale; pochi sopravvivono oltre i primi mesi di vita.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di jabobs?</div>
+            <div class="answer">Genetica: presenza di un cromosoma Y soprannumerario cariotipo 47,XYY.Clinica: fenotipo
+                maschile
+                normale, spesso alta statura, acne severa, possibile ritardo nell’apprendimento del linguaggio e
+                difficoltà
+                scolastiche lievi.Fertilità generalmente normale. Spesso la diagnosi è casuale, poiché molti individui
+                sono
+                asintomatici.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Klinefelter?</div>
+            <div class="answer">Genetica: presenza di un cromosoma X extra nei maschi 47,XXY.Clinica: fenotipo maschile
+                con
+                ipogonadismo, ginecomastia, sterilità, alta statura e gambe lunghe.Possibili difficoltà linguistiche e
+                di
+                apprendimento, ma intelligenza nella norma.Spesso diagnosticata in età adulta per infertilità.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Morquio?</div>
+            <div class="answer">Genetica: è una mucopolisaccaridosi di tipo IV (MPS IV), trasmessa con modalità
+                autosomica
+                recessiva.Tipo A → mutazioni nel gene GALNS (deficit di N-acetilgalattosamina-6-solfatasi).Tipo B →
+                mutazioni
+                nel gene GLB1 (deficit di β-galattosidasi).Questi difetti enzimatici causano l’accumulo di cheratan
+                solfato nei
+                tessuti.Clinica:Scheletro dismorfico: bassa statura, gibbo toracolombare, scoliosi, ginocchia valghe,
+                lassità
+                articolare.Facies grossolana ma intelligenza normale (a differenza di altre MPS).Possibili complicanze
+                respiratorie, cardiache e oculari (opacità corneale).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Morris?</div>
+            <div class="answer">La Sindrome di Morris, o sindrome da insensibilità completa agli androgeni (CAIS), è una
+                condizione genetica legata al cromosoma X causata da mutazioni del gene del recettore degli androgeni
+                (AR).Il
+                cariotipo dell’individuo è 46,XY (maschile), ma i tessuti non rispondono agli ormoni androgeni, perciò
+                lo
+                sviluppo segue la via femminile.Clinicamente, la persona presenta aspetto fenotipico femminile, vagina
+                corta e
+                cieca, assenza di utero e ovaie, testicoli ritenuti (spesso nel canale inguinale) e assenza di peli
+                pubici o
+                ascellari.La diagnosi avviene spesso in adolescenza per amenorrea primaria.La trasmissione è X-linked
+                recessiva.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Pattau?</div>
+            <div class="answer">Genetica: copia extra del cromosoma 13.Clinica: gravi malformazioni cranio-facciali
+                (labbro
+                leporino, microcefalia), polidattilia, difetti cardiaci, anomalie cerebrali e urogenitali.La prognosi è
+                severa,
+                con la maggior parte dei bambini che muoiono entro il primo anno.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Prader-Willi?</div>
+            <div class="answer">Genetica: causata da delezione o mutazione della regione 15q11–q13 di origine paterna,
+                oppure da
+                disomia uniparentale materna.Clinica: ipotonia neonatale, scarso accrescimento iniziale seguito da
+                iperfagia e
+                obesità infantile, bassa statura, ipogonadismo, ritardo mentale lieve-moderato e comportamento
+                ossessivo-compulsivo.Come Angelman, è una malattia da imprinting genomico, ma qui è la perdita della
+                copia
+                paterna a causare la patologia.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Turner?</div>
+            <div class="answer">Genetica: assenza totale o parziale di un cromosoma X nelle femmine.Clinica: bassa
+                statura,
+                pterigium colli (pieghe laterali del collo), torace largo a scudo, disgenesia gonadica
+                infertilità.Possibili
+                cardiopatie congenite (coartazione aortica) e amenorrea primaria.Intelligenza generalmente normale, ma
+                difficoltà visuo-spaziali frequenti.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Sindrome di Wolf-Hirschorn?</div>
+            <div class="answer">Genetica: delezione del braccio corto del cromosoma 4 (4p−), visibile con FISH o
+                array-CGH.Clinica: dismorfismi facciali caratteristici (“faccia da elmo greco”: radice nasale ampia,
+                fronte
+                alta), ritardo della crescita prenatale e postnatale, ritardo mentale severo, crisi epilettiche
+                frequenti,
+                malformazioni cardiache e scheletriche.La gravità dipende dall’estensione della delezione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da SLA?
+            </div>
+            <div class="answer">Genetica: la SLA può essere sporadica (90–95%) o familiare (5–10%), con trasmissione
+                autosomica
+                dominante nella maggior parte dei casi.I geni più frequentemente coinvolti sono:SOD1 (superossido
+                dismutasi 1) →
+                prime forme identificate.C9orf72 → espansione di esanucleotidi GGGGCC (forma più comune
+                familiare).Altri:
+                TARDBP, FUS.Clinica: esordio tipico tra i 50–70 anni con degenerazione dei motoneuroni centrali e
+                periferici →
+                debolezza muscolare progressiva, fascicolazioni, crampi, disfagia e insufficienza respiratoria.Le
+                funzioni
+                cognitive sono spesso preservate.La malattia è progressiva e letale entro pochi anni dall’esordio.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-D" class="question">Descrivi le caratteristiche genetiche e cliniche di un individuo affetto
+                da
+                Xeroderma pigmentoso?</div>
+            <div class="answer">Genetica: è una malattia autosomica recessiva causata da mutazioni in uno dei geni
+                coinvolti
+                nella riparazione del DNA tramite NER (Nucleotide Excision Repair).I geni più frequentemente mutati sono
+                XPA,
+                XPB, XPC, XPD, XPF, XPG e POLH.Il difetto porta a un’incapacità di riparare i danni al DNA indotti dai
+                raggi UV,
+                come i dimeri di timina.Clinica:Fotosensibilità estrema fin dall’infanzia.Comparsa precoce di lentiggini
+                e
+                macchie pigmentate nelle aree esposte al sole.Alto rischio di tumori cutanei (carcinomi basocellulari,
+                squamocellulari e melanomi) già in età pediatrica.Nei casi gravi possono comparire manifestazioni
+                neurologiche
+                progressive (sordità, atassia, ritardo mentale).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-E" class="question">Elenca e descrivi gli esami biochimici di diagnosi prenatale non
+                invasiva?</div>
+            <div class="answer">Gli esami biochimici prenatali analizzano nel sangue materno alcuni marker sierici
+                prodotti dal
+                feto o dalla placenta.Principali test: 1)Test combinato (I trimestre) → tra 11ª e 13ª settimana: Marker:
+                PAPP-A
+                (bassa in trisomie) e β-hCG libera (alta in trisomia 21, bassa in 18 e 13) eassociato alla translucenza
+                nucale
+                ecografica per stimare il rischio di aneuploidie. 2)Triplo test (II trimestre) → tra 15ª e 17ª
+                settimana:
+                Marker: AFP (alfa-fetoproteina), β-hCG, estriolo non coniugato. Può essere esteso a un Quadruplo test
+                aggiungendo inibina A. Non sono diagnostici, ma stimano il rischio di anomalie cromosomiche (es.
+                trisomie 21,
+                18) e difetti del tubo neurale.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-E" class="question">Elenca e descrivi le tecniche di diagnosi prenatale definite NIPT (Non
+                Invasive
+                Prenatal Testing)?</div>
+            <div class="answer">I test NIPT analizzano DNA fetale libero circolante (cfDNA) presente nel sangue
+                materno.Metodo:
+                si estrae cfDNA materno, si sequenzia (es. con NGS) e si confrontano le quantità relative dei
+                cromosomi.Tempistica: dal 10º giorno di gravidanza in poi.Applicazioni:Rilevazione di aneuploidie fetali
+                più
+                comuni: trisomia 21 (Down), 18 (Edwards), 13 (Patau), X e Y.Identificazione di anomalie cromosomiche
+                submicroscopiche (in alcuni test avanzati).Vantaggi: alta sensibilità e specificità, nessun rischio per
+                il
+                feto.Limiti: è un test di screening, non diagnostico → risultati positivi devono essere confermati con
+                test
+                invasivi (villocentesi/amniocentesi).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-E" class="question">Encefalomiopatia mitocondriale con acidosi lattica ed episodi simil
+                ictus
+                (MELAS) descrivere in poche righe le alterazioni genetiche?</div>
+            <div class="answer">La MELAS è causata da mutazioni puntiformi del DNA mitocondriale, soprattutto nella
+                regione del
+                tRNA della leucina.La mutazione più frequente è A3243G, presente in circa l’80% dei pazienti.Queste
+                mutazioni
+                alterano il funzionamento dei geni coinvolti nella fosforilazione ossidativa, compromettendo la
+                produzione di
+                ATP.La trasmissione è materna, come per tutte le malattie mitocondriali.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-F" class="question">Fai tre esempi di anomalie cromosomiche numeriche?</div>
+            <div class="answer">Trisomia 21 → Sindrome di Down.Monosomia X (45,X) → Sindrome di Turner.XXY → Sindrome di
+                Klinefelter.(Altri esempi possibili: trisomia 13, trisomia 18, triplo X, XYY.)</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-F" class="question">Fai tre esempi di anomalie cromosomiche strutturali?</div>
+            <div class="answer">1 Delezione → perdita di un segmento cromosomico (es. 5p- nella sindrome
+                Cri-du-Chat).Duplicazione → ripetizione di un segmento.Traslocazione → scambio di segmenti tra cromosomi
+                diversi.(Altri esempi: inversione, cromosoma ad anello, isocromosoma.)</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-F" class="question">Fai tre esempi di malattie complesse?</div>
+            <div class="answer">Diabete mellito di tipo 2.Ipertensione essenziale.Schizofrenia</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-L" class="question">La trisomia 21 può avere diverse cause, quali sono?</div>
+            <div class="answer">La trisomia 21 può originare da tre meccanismi principali:Trisomia libera (95%) errore
+                di non
+                disgiunzione meiotica, soprattutto materna.Traslocazione Robertsoniana (4%) parte o tutto il cromosoma
+                21 è
+                attaccato a un altro cromosoma (es. 14;21).Mosaicismo (1%) errore mitotico post-zigotico, con
+                coesistenza di
+                linee cellulari normali e trisomiche.Questi meccanismi influenzano il rischio di ricorrenza familiare.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-P" class="question">Perchè è importante determinare le varianti nel gene DPYD?</div>
+            <div class="answer">Il gene DPYD codifica per l’enzima dihidropirimidina deidrogenasi, fondamentale per il
+                metabolismo e l’inattivazione del 5-fluorouracile (5-FU) e di altri fluoropirimidinici usati nella
+                chemioterapia. Varianti patogenetiche di DPYD possono causare deficit enzimatico parziale o totale, con
+                conseguente: Accumulo del farmaco nell’organismo. Gravi tossicità potenzialmente letali
+                (mielosoppressione,
+                mucositi, diarrea severa, neurotossicità). Per questo motivo, la determinazione delle varianti DPYD
+                (genotipizzazione pre-trattamento) è importante per: Identificare i pazienti a rischio prima della
+                terapia.
+                Adattare il dosaggio o scegliere alternative terapeutiche, evitando reazioni avverse gravi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-P" class="question">perché vengono utilizzati i microsatelliti in forense?</div>
+            <div class="answer">I microsatelliti (o STR – Short Tandem Repeats) sono sequenze di DNA composte da brevi
+                ripetizioni (2–6 bp), molto polimorfiche nella popolazione. In genetica forense vengono utilizzati
+                perché:Hanno
+                elevato potere discriminante (variano molto da individuo a individuo).Possono essere analizzati con PCR
+                anche da
+                campioni degradati.La combinazione dei profili di più STR permette identificazioni univoche (es. test di
+                paternità, identificazioni personali, scene del crimine).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-P" class="question">Può riguardare un intero cromosoma (es. monosomia X nella sindrome di
+                Turner)
+                oppure solo una parte (delezione parziale).</div>
+            <div class="answer">La monosomia completa autosomica è generalmente letale, mentre quella dei cromosomi
+                sessuali può
+                essere compatibile con la vita.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Qual è il vaccino che per anni sie è creduto essere collegato allo
+                svipuppo
+                dell&#x27;autismo?</div>
+            <div class="answer">Per anni si è creduto, erroneamente, che il vaccino trivalente morbillo–parotite–rosolia
+                (MPR)
+                fosse collegato allo sviluppo dell’autismo.Questa teoria nasce da uno studio del 1998 poi rivelatosi
+                scientificamente scorretto e fraudolento.Numerosi studi successivi, su milioni di bambini, hanno
+                dimostrato
+                nessuna correlazione tra vaccini e autismo.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Qual è l&#x27;equazione che esprime la legge di Hardy-Weinberg?</div>
+            <div class="answer">La legge di Hardy–Weinberg descrive la distribuzione delle frequenze genotipiche in una
+                popolazione ideale in equilibrio (assenza di mutazione, migrazione, selezione e deriva).L’equazione
+                è:p2+2pq+q2=1. dove:p = frequenza dell’allele dominante.q = frequenza dell’allele recessivo.p² =
+                frequenza degli
+                omozigoti dominanti.2pq = frequenza degli eterozigoti.q² = frequenza degli omozigoti recessivi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Qual è la differenza tra mutazione e polimorfismo?</div>
+            <div class="answer">Una mutazione è una variazione rara nel DNA, con frequenza &lt;1% nella popolazione. Può
+                essere
+                patogena.Un polimorfismo è una variazione comune (&gt;1%) che in genere non causa malattia ma
+                contribuisce alla
+                variabilità genetica.Alcuni polimorfismi possono però influenzare la suscettibilità a patologie o la
+                risposta a
+                farmaci.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Quali geni sono coinvolti nel cancro al seno e con quale modalità si
+                trasmettono?</div>
+            <div class="answer">I principali geni coinvolti nel cancro ereditario della mammella sono BRCA1 e BRCA2, che
+                codificano proteine implicate nella riparazione del DNA tramite ricombinazione omologa.Mutazioni
+                patogenetiche
+                in questi geni determinano un’aumentata predisposizione a tumori della mammella e dell’ovaio (oltre ad
+                altri
+                tumori, es. pancreas e prostata).La modalità di trasmissione è autosomica dominante con penetranza
+                incompleta:
+                basta una copia mutata per aumentare il rischio, ma non tutti i portatori sviluppano la
+                malattia.Esistono anche
+                altri geni meno frequenti coinvolti (es. TP53, PTEN, CHEK2, PALB2) che contribuiscono a forme familiari
+                o
+                sindromiche.Le mutazioni germinali possono essere trasmesse sia da madre che da padre.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Quali organi colpisce una malattia mitocondriale?</div>
+            <div class="answer">Le malattie mitocondriali colpiscono soprattutto gli organi con elevato fabbisogno
+                energetico,
+                perché i mitocondri sono responsabili della produzione di ATP.Gli organi più frequentemente coinvolti
+                sono:Cervello e sistema nervoso centrale quindi encefalopatie, crisi epilettiche, ritardo
+                psicomotorio.Muscoli
+                scheletrici e cuore quindi miopatie, cardiomiopatie.Occhi e orecchie quindi neuropatie ottiche (es.
+                LHON),
+                sordità neurosensoriale.Fegato e reni possono essere interessati nei casi più gravi.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Quali sono i rischi riproduttivi di un soggetto con inversione
+                paricentrica?
+            </div>
+            <div class="answer">Un’inversione paricentrica coinvolge entrambi i bracci del cromosoma e comprende il
+                centromero.Nella maggior parte dei casi il portatore è clinicamente normale, perché il materiale
+                genetico non è
+                né perso né duplicato.Durante la meiosi, però, la formazione di un loop di appaiamento può generare,
+                dopo
+                crossing-over, cromosomi ricombinanti con duplicazioni e delezioni.Questo aumenta il rischio di:Aborti
+                spontanei
+                precoci.Figli con anomalie cromosomiche sbilanciate (più rari, ma possibili).La probabilità varia in
+                base alla
+                dimensione e posizione dell’inversione.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Quali sono i rischi riproduttivi di un soggetto con inversione
+                pericentrica?
+            </div>
+            <div class="answer">Un’inversione pericentrica coinvolge una sola regione del cromosoma e non include il
+                centromero.Il portatore è solitamente clinicamente normale, perché non c’è perdita di materiale
+                genetico.Durante
+                la meiosi, però, se avviene un crossing-over dentro la regione invertita, si formano cromosomi
+                ricombinanti con
+                duplicazioni e delezioni.Questi possono dare origine a:Aborti spontanei precoci.Figli con anomalie
+                cromosomiche
+                sbilanciate (meno frequente).Il rischio aumenta se l’inversione è grande o coinvolge geni importanti.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Quali sono le 3 classi di geni interessate nello sviluppo della
+                neoplasia?</div>
+            <div class="answer">Durante la cancerogenesi vengono alterate tre principali classi di geni:Oncogeni
+                derivano da
+                proto-oncogeni attivati (mutazioni, amplificazioni, traslocazioni), promuovono proliferazione cellulare
+                incontrollata (es. RAS, MYC, BCR–ABL).Geni oncosoppressori normalmente inibiscono la crescita cellulare
+                o
+                promuovono l’apoptosi ed entrambi gli alleli devono essere inattivati per favorire la trasformazione
+                (es. TP53,
+                RB1, APC). Geni della stabilità genomica (DNA repair genes) codificano per proteine che riparano il DNA
+                e
+                mantengono l’integrità genomica e mutazioni in questi geni favoriscono l’accumulo di altre alterazioni
+                genetiche
+                (es. MLH1, MSH2, BRCA1/2). Le alterazioni combinate in queste tre categorie portano alla trasformazione
+                neoplastica.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-Q" class="question">Quali tipi di polimorfismi conosci?</div>
+            <div class="answer">I principali tipi di polimorfismi sono:SNP (Single Nucleotide Polymorphisms) →
+                variazione di una
+                singola base.VNTR (Variable Number Tandem Repeats) → ripetizioni di 10–100 bp.STR (Short Tandem Repeats)
+                →
+                ripetizioni più corte (2–6 bp), usate nel DNA fingerprint.CNV (Copy Number Variations) → variazioni nel
+                numero
+                di copie di segmenti di DNA (da kb a Mb).Queste varianti contribuiscono alla diversità genetica e, in
+                alcuni
+                casi, alla predisposizione a malattie.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-R" class="question">ruolo dei geni BRCA1, BRCA2?</div>
+            <div class="answer">I geni BRCA1 e BRCA2 (BReast CAncer genes 1 e 2) hanno un ruolo chiave nel mantenimento
+                dell’integrità genomica, specialmente nella riparazione delle rotture a doppio filamento del DNA tramite
+                ricombinazione omologa. PMC+2PMC+2.In presenza di mutazioni patogene germinali in uno di questi geni, il
+                rischio
+                di sviluppare cancro al seno, alle ovaie e altri tumori aumenta significativamente rispetto alla
+                popolazione
+                generale. Genomics Education Programme+2MedlinePlus+2. In sintesi:Funzione normale: proteine BRCA
+                aiutano a
+                riparare il DNA danneggiato, agiscono come geni oncosoppressori.Mutazione: perdita di funzione porta
+                accumulo di
+                danni al DNA e predisposizione tumorale.Ereditarietà: mutazioni germinali nei BRCA sono trasmesse in
+                modalità
+                autosomica dominante con penetranza variabile.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-R" class="question">Ruolo di SMN1, SMN2 nella Atrofia muscolo spinale?</div>
+            <div class="answer">SMN1: è il gene principale che codifica per la proteina SMN (Survival Motor Neuron),
+                essenziale
+                per la sopravvivenza dei motoneuroni.Nella SMA, mutazioni o delezioni bialleliche di SMN1 portano a una
+                grave
+                carenza della proteina SMN → degenerazione progressiva dei motoneuroni.SMN2: è un gene quasi identico a
+                SMN1, ma
+                per una differenza nello splicing produce solo il 10–20% di proteina SMN funzionale.Il numero di copie
+                di SMN2
+                modula la gravità clinica: più copie → produzione maggiore → forma clinica più lieve.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">sequenziamento Sanger?</div>
+            <div class="answer">Il sequenziamento Sanger è un metodo classico per determinare la sequenza nucleotidica
+                del DNA,
+                basato sulla sintesi controllata di nuovi filamenti.Utilizza dideossinucleotidi marcati (ddNTP) che
+                bloccano
+                l’estensione della catena quando incorporati.Si ottiene così una miscela di frammenti di diversa
+                lunghezza,
+                separati per elettroforesi capillare e letti grazie ai marcatori fluorescenti.È preciso ma adatto a
+                sequenze
+                corte (fino a ~1000 bp).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">Sindrome di Patau e Sindrome di Edward?</div>
+            <div class="answer">Sindrome di Patau (trisomia 13) causata da una copia extra del cromosoma
+                13.Caratteristiche:
+                gravi malformazioni cranio-facciali, difetti cardiaci, ritardo mentale severo, polidattilia. Prognosi
+                molto
+                sfavorevole: molti neonati muoiono entro il primo anno.Sindrome di Edward (trisomia 18) causata da una
+                copia
+                extra del cromosoma 18.Caratteristiche: ritardo della crescita, mani chiuse con dita sovrapposte,
+                malformazioni
+                cardiache e renali, dismorfismi facciali. Prognosi severa, con alta mortalità nei primi mesi di vita.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">Sindromi a carico dei cromosomi sessuali?</div>
+            <div class="answer">Le sindromi dei cromosomi sessuali derivano da aneuploidie (numero anomalo di X o Y) e
+                sono
+                generalmente meglio tollerate rispetto a quelle autosomiche, perché l’inattivazione del cromosoma X
+                riduce gli
+                effetti genici.Le principali sono:Sindrome di Turner (45,X) fenotipo femminile, bassa statura,
+                infertilità,
+                disgenesia gonadica.Sindrome di Klinefelter (47,XXY) fenotipo maschile, ipogonadismo, ginecomastia,
+                infertilità.47,XXX fenotipo femminile quasi normale, talvolta ridotta fertilità o difficoltà di
+                apprendimento.47,XYY fenotipo maschile normale, talvolta alta statura e lievi difficoltà
+                scolastiche.Queste
+                condizioni derivano spesso da nondisgiunzione meiotica.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">Spiega cos&#x27;è la meiosi e in quali fasi si suddivide?</div>
+            <div class="answer">La meiosi è un processo di divisione cellulare che porta alla formazione dei gameti
+                (spermatozoi
+                e cellule uovo). Riduce il numero di cromosomi da diploide (2n = 46) ad aploide (n = 23), così che nella
+                fecondazione lo zigote torni diploide. Si divide in due fasi: meiosi I (riduzionale), dove gli omologhi
+                si
+                separano, e meiosi II (equazionale), simile a una mitosi, dove si separano i cromatidi fratelli.
+                Comprende
+                profase I (con crossing over), metafase I, anafase I, telofase I, seguite da profase II, metafase II,
+                anafase II
+                e telofase II.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">Spiega cos&#x27;è la meiosi e in quali fasi si suddivide?</div>
+            <div class="answer">La meiosi è un tipo speciale di divisione cellulare che avviene nelle cellule germinali
+                e serve
+                a produrre i gameti (ovuli e spermatozoi) con numero aploide di cromosomi (n).Si compone di due
+                divisioni
+                successive:Meiosi I: riduzionale separa i cromosomi omologhi.Meiosi II: equazionale separa i cromatidi
+                fratelli.Durante la profase I avviene il crossing-over, che aumenta la variabilità genetica.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">Spiega cos&#x27;è la mitosi e in quali fasi si suddivide?</div>
+            <div class="answer">La mitosi è la divisione cellulare che produce due cellule figlie identiche alla cellula
+                madre,
+                con lo stesso numero di cromosomi (46 nell’uomo). Serve per la crescita, la rigenerazione e la
+                sostituzione
+                delle cellule somatiche. Si suddivide in quattro fasi principali: profase (compattazione dei cromosomi e
+                formazione del fuso), metafase (cromosomi allineati all’equatore), anafase (separazione dei cromatidi ai
+                poli
+                opposti) e telofase (ricostruzione delle membrane nucleari). Infine avviene la citodieresi, cioè la
+                divisione
+                del citoplasma.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">Spiega cos&#x27;è la mitosi e in quali fasi si suddivide?</div>
+            <div class="answer">La mitosi è il processo di divisione cellulare che genera due cellule figlie identiche
+                alla
+                cellula madre, con lo stesso numero di cromosomi (2n).Si divide in fasi principali:Profase –
+                condensazione della
+                cromatina e formazione del fuso mitotico.Metafase – allineamento dei cromosomi al centro.Anafase –
+                separazione
+                dei cromatidi verso i poli opposti.Telofase – riformazione dei nuclei.Segue la citocinesi, che divide il
+                citoplasma.</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">spiegare cosa comporta in un soggetto avere una traslocazione bilanciata
+                che
+                coinvolge i cromosomi 13 e14?</div>
+            <div class="answer">Anche questa è una traslocazione robertsoniana, che coinvolge due cromosomi acrocentrici
+                (13 e
+                14).Il portatore è generalmente fenotipicamente normale, ma può avere problemi di fertilità o aborti
+                ripetuti,
+                perché la formazione dei gameti può generare assetti cromosomici sbilanciati.In questo caso il rischio
+                maggiore
+                non è una trisomia vitale, ma la perdita embrionale precoce (es. trisomia 13 spesso letale)</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">spiegare cosa comporta in un soggetto avere una traslocazione bilanciata
+                che
+                coinvolge i cromosomi 14 e 21?</div>
+            <div class="answer">Una traslocazione bilanciata tra i cromosomi 14 e 21 è una traslocazione robertsoniana,
+                frequente nella popolazione.Il soggetto portatore è clinicamente sano, perché non c’è perdita né
+                guadagno di
+                materiale genetico.Tuttavia, durante la meiosi può produrre gameti sbilanciati, con rischio aumentato di
+                figli
+                affetti da trisomia 21 (Sindrome di Down) oppure aborti spontanei.Il rischio di ricorrenza dipende dal
+                sesso del
+                portatore (più alto nelle madri).</div>
+        </div>
+
+        <div class="faq-item">
+            <div id="letter-S" class="question">Su cosa si basa il metodo Sanger per il sequenziamento?</div>
+            <div class="answer">Il sequenziamento Sanger si basa sull’interruzione controllata della sintesi del DNA
+                mediante
+                dideossinucleotidi marcati (ddNTP).Durante la reazione, la DNA polimerasi incorpora casualmente un ddNTP
+                che
+                blocca l’estensione perché manca del gruppo 3’-OH.Si ottiene una miscela di frammenti terminanti in ogni
+                posizione possibile → separati per elettroforesi capillare e letti tramite marcatori
+                fluorescenti.Permette di
+                determinare la sequenza nucleotidica in modo preciso.</div>
+        </div>
+
+
+        <!-- Aggiungi qui le altre risposte -->
+    </div>
+
+    <!-- Pulsante per tornare alla Index -->
+    <button id="back-button">C</button>
+
+    <!-- Barra di Ricerca a Scomparsa nell'Angolo in Basso a Destra -->
+    <div class="search-bar-container">
+        <button id="search-toggle">&#128269;</button>
+        <div id="search-bar" class="hidden">
+            <input type="text" id="search-input" placeholder="Cerca una risposta...">
+        </div>
+    </div>
+
+    <script>
+        // Toggle visibilità della barra di ricerca
+        document.getElementById('search-toggle').addEventListener('click', function () {
+            const searchBar = document.getElementById('search-bar');
+            searchBar.classList.toggle('hidden');
+        });
+
+        // Funzionalità di ricerca (nuova versione)
+        document.getElementById('search-input').addEventListener('input', function () {
+            const searchQuery = this.value.toLowerCase();
+
+            // Selezioniamo ogni blocco FAQ
+            const faqItems = document.querySelectorAll('.faq-item');
+
+            faqItems.forEach(item => {
+                // Troviamo la domanda e la risposta al suo interno
+                const questionEl = item.querySelector('.question');
+                const answerEl = item.querySelector('.answer');
+
+                // Se per qualche ragione non ci fossero, inizializziamo a stringa vuota
+                const questionText = questionEl ? questionEl.innerText.toLowerCase() : '';
+                const answerText = answerEl ? answerEl.innerText.toLowerCase() : '';
+
+                // Mostra/nascondi l’intero blocco FAQ in base al match del searchQuery
+                if (questionText.includes(searchQuery) || answerText.includes(searchQuery)) {
+                    item.classList.remove('hidden');
+                } else {
+                    item.classList.add('hidden');
+                }
+            });
+        });
+
+        // Pulsante per tornare alla Index
+        document.getElementById('back-button').addEventListener('click', function () {
+            window.location.href = 'index.html';
+        });
+
+        // Assegna automaticamente gli ID alle risposte (opzionale)
+        (function () {
+            const answerItems = document.querySelectorAll('.answer-item');
+            const lettersFound = {};
+
+            answerItems.forEach(answer => {
+                const firstLetter = answer.innerText.trim().charAt(0).toUpperCase();
+                if (!lettersFound[firstLetter]) {
+                    lettersFound[firstLetter] = true;
+                    answer.id = 'letter-' + firstLetter;
+                }
+            });
+        })();
+    </script>
+
+</body>
+
+</html>
